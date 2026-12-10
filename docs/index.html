@@ -203,7 +203,7 @@
   <footer>
     How it's measured: Buy and Sign Up clicks and completed sign-ups are tracked on the WordPress landing page with Google Tag Manager.
     Checkouts and purchases come from a Shopify custom pixel that continues the same GA4 visitor ID, so one person can be followed from click to purchase.
-    Numbers are event counts, refreshed once a day from the GA4 Data API (GA4 can take up to 24 hours to finalise a day).
+    Numbers are event counts read automatically from the GA4 Data API (refreshed about every 10 minutes; GA4 can take up to 24 hours to finalise a day).
   </footer>
 </div>
 <div class="tip" id="tip" role="tooltip"></div>
@@ -274,7 +274,12 @@
   function render(d) {
     const t = d.totals || {};
     const cur = d.currency || 'USD';
-    $('sample-banner').classList.toggle('show', !!d.sample);
+    const empty = !d.sample && ['buy_clicks', 'signup_clicks', 'signups', 'purchases'].every((k) => !Number(t[k]));
+    const banner = $('sample-banner');
+    banner.textContent = d.sample
+      ? 'Showing sample numbers. Real figures from Google Analytics 4 replace these automatically once the live feed is connected.'
+      : 'Connected to Google Analytics 4. GA4 is still processing the first day of events (this can take up to 24 hours); the numbers below fill in automatically.';
+    banner.classList.toggle('show', !!d.sample || empty);
     const r = d.date_range || {};
     $('period').textContent = r.start === r.end ? fmtDate(r.start) : fmtDate(r.start) + ' – ' + fmtDate(r.end);
     $('updated').textContent = fmtStamp(d.generated_at);
@@ -313,9 +318,13 @@
     });
   }
 
+  // Live GA4 feed (Google Apps Script web app, see apps-script/Code.gs). Leave empty to use data.json only.
+  const FEED_URL = 'https://script.google.com/macros/s/AKfycbwTh_4enXYA4MGwPryFMSidCQLaDTwluWPPeXJlMHM01mlciz0C9C8g0mNP8lvljEy2TQ/exec';
   const fallback = () => JSON.parse(document.getElementById('fallback-data').textContent);
-  fetch('data.json', { cache: 'no-store' })
-    .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
+  const getJson = (url) => fetch(url, { cache: 'no-store' }).then((r) => (r.ok ? r.json() : Promise.reject(r.status)));
+  const valid = (d) => (d && d.totals ? d : Promise.reject('bad data'));
+  (FEED_URL ? getJson(FEED_URL).then(valid) : Promise.reject('no feed'))
+    .catch(() => getJson('data.json').then(valid))
     .then(render)
     .catch(() => render(fallback()));
 })();
