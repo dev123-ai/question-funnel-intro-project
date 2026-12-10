@@ -21,7 +21,8 @@ var START_DATE   = '2026-12-10';                        // day the tracking went
 var LANDING_HOST = 'intro-project.devhubstagings.com';
 var UPSELL_ITEM  = 'Survey Templates Pack';
 var CURRENCY     = 'USD';
-var CACHE_SECONDS = 600;                                // GA4 quota-friendly: refresh at most every 10 min
+var CACHE_SECONDS = 300;                                // processed reports: refresh at most every 5 min
+var LIVE_CACHE_SECONDS = 20;                            // realtime (last 30 min): refresh at most every 20 s
 
 var EVENTS = {
   buy_click: 'buy_clicks',
@@ -34,17 +35,56 @@ var KEYS = ['landing_visitors', 'buy_clicks', 'signup_clicks', 'signups', 'check
 
 function doGet() {
   var cache = CacheService.getScriptCache();
+
+  // Processed GA4 reports: full totals since START_DATE (GA4 can take hours to process new events).
   var json = cache.get('dashboard');
   if (!json) {
     json = JSON.stringify(buildData_());
     cache.put('dashboard', json, CACHE_SECONDS);
   }
-  return ContentService.createTextOutput(json).setMimeType(ContentService.MimeType.JSON);
+  var data = JSON.parse(json);
+
+  // Realtime: what happened in the last 30 minutes, available within seconds of each click.
+  var liveJson = cache.get('live');
+  if (!liveJson) {
+    try { liveJson = JSON.stringify(buildLive_()); } catch (err) { liveJson = JSON.stringify({ error: String(err) }); }
+    cache.put('live', liveJson, LIVE_CACHE_SECONDS);
+  }
+  data.live = JSON.parse(liveJson);
+
+  return ContentService.createTextOutput(JSON.stringify(data)).setMimeType(ContentService.MimeType.JSON);
 }
 
 /** Run this from the editor to check the numbers (View > Logs). */
 function testFeed() {
-  Logger.log(JSON.stringify(buildData_(), null, 2));
+  var d = buildData_();
+  d.live = buildLive_();
+  Logger.log(JSON.stringify(d, null, 2));
+}
+
+/** GA4 Realtime API: event counts and active users over the last 30 minutes. */
+function buildLive_() {
+  var counts = {};
+  Object.keys(EVENTS).forEach(function (e) { counts[EVENTS[e]] = 0; });
+
+  var res = AnalyticsData.Properties.runRealtimeReport({
+    dimensions: [{ name: 'eventName' }],
+    metrics: [{ name: 'eventCount' }],
+    dimensionFilter: { filter: { fieldName: 'eventName', inListFilter: { values: Object.keys(EVENTS) } } },
+    minuteRanges: [{ name: 'last30', startMinutesAgo: 29, endMinutesAgo: 0 }]
+  }, 'properties/' + PROPERTY_ID);
+  (res.rows || []).forEach(function (row) {
+    var key = EVENTS[row.dimensionValues[0].value];
+    if (key) counts[key] += Number(row.metricValues[0].value);
+  });
+
+  var users = AnalyticsData.Properties.runRealtimeReport({
+    metrics: [{ name: 'activeUsers' }],
+    minuteRanges: [{ name: 'last30', startMinutesAgo: 29, endMinutesAgo: 0 }]
+  }, 'properties/' + PROPERTY_ID);
+  var active = users.rows && users.rows[0] ? Number(users.rows[0].metricValues[0].value) : 0;
+
+  return { window_minutes: 30, generated_at: new Date().toISOString(), active_users: active, counts: counts };
 }
 
 function buildData_() {
