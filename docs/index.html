@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Question Funnel - Click to purchase & sign-up dashboard</title>
+<meta name="description" content="One-page results dashboard: Buy clicks, Sign Up clicks, sign-ups and purchases from the landing page, from Google Analytics 4.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+<style>
+  .viz-root {
+    color-scheme: light;
+    --page:           #f6f3ee;
+    --surface-1:      #ffffff;
+    --border:         #e7e1d8;
+    --grid:           #efeae2;
+    --track:          #f1ece4;
+    --text-primary:   #191919;
+    --text-secondary: #666666;
+    --brand:          #14213d;
+    --buy:            #257de0;   /* categorical slot 1: purchase path */
+    --signup:         #f47230;   /* categorical slot 2: sign-up path */
+    --warn-bg:        #fff4dc;
+    --warn-text:      #6b4a00;
+    --tooltip-bg:     #191919;
+    --tooltip-text:   #ffffff;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:where(:not([data-theme="light"])) .viz-root {
+      color-scheme: dark;
+      --page: #111111; --surface-1: #191919; --border: #2b2b2b; --grid: #262626; --track: #242424;
+      --text-primary: #efefef; --text-secondary: #9c9c9c; --brand: #efefef;
+      --buy: #338ced; --signup: #e76624; --warn-bg: #3a2e12; --warn-text: #f5d38a;
+      --tooltip-bg: #efefef; --tooltip-text: #191919;
+    }
+  }
+  :root[data-theme="dark"] .viz-root {
+    color-scheme: dark;
+    --page: #111111; --surface-1: #191919; --border: #2b2b2b; --grid: #262626; --track: #242424;
+    --text-primary: #efefef; --text-secondary: #9c9c9c; --brand: #efefef;
+    --buy: #338ced; --signup: #e76624; --warn-bg: #3a2e12; --warn-text: #f5d38a;
+    --tooltip-bg: #efefef; --tooltip-text: #191919;
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body.viz-root {
+    background: var(--page);
+    color: var(--text-primary);
+    font: 15px/1.5 Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    font-variant-numeric: tabular-nums;
+  }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 28px 24px 40px; }
+
+  header { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px 24px; margin-bottom: 18px; }
+  .eyebrow { font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--text-secondary); margin: 0 0 4px; }
+  h1 { font: 700 30px/1.15 "Playfair Display", Georgia, serif; color: var(--brand); margin: 0; }
+  .sub { margin: 6px 0 0; color: var(--text-secondary); max-width: 640px; }
+  .meta { text-align: right; font-size: 13px; color: var(--text-secondary); }
+  .meta strong { color: var(--text-primary); font-weight: 600; }
+
+  .banner { display: none; background: var(--warn-bg); color: var(--warn-text); border-radius: 10px; padding: 10px 14px; font-size: 14px; margin-bottom: 18px; }
+  .banner.show { display: block; }
+
+  .kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-bottom: 14px; }
+  .card { background: var(--surface-1); border: 1px solid var(--border); border-radius: 14px; padding: 18px 20px; }
+  .kpi .label { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 500; color: var(--text-secondary); }
+  .dot { width: 10px; height: 10px; border-radius: 50%; flex: none; }
+  .kpi .value { font-size: 44px; font-weight: 700; line-height: 1.1; margin: 8px 0 4px; letter-spacing: -.01em; }
+  .kpi .hint { font-size: 13px; color: var(--text-secondary); }
+
+  .funnels { display: grid; grid-template-columns: 1.25fr 1fr; gap: 14px; margin-bottom: 14px; }
+  h2 { font-size: 16px; font-weight: 600; margin: 0 0 2px; }
+  .card-sub { font-size: 13px; color: var(--text-secondary); margin: 0 0 16px; }
+  .step { display: grid; grid-template-columns: 150px 1fr 150px; align-items: center; gap: 12px; padding: 6px 0; }
+  .step-name { font-size: 14px; }
+  .bar-track { position: relative; height: 26px; background: var(--track); border-radius: 4px; }
+  .bar { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 0 4px 4px 0; min-width: 4px; cursor: default; transition: opacity .15s; }
+  .bar:hover { opacity: .85; }
+  .step-val { text-align: right; font-size: 14px; }
+  .step-val b { font-weight: 600; font-size: 16px; }
+  .step-val span { display: block; font-size: 12px; color: var(--text-secondary); white-space: nowrap; }
+  .takeaway { margin: 14px 0 0; padding-top: 12px; border-top: 1px solid var(--grid); font-size: 14px; }
+  .takeaway b { font-weight: 600; }
+
+  .money { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+  .money .value { font-size: 28px; font-weight: 700; margin: 4px 0 2px; }
+  .money .label { font-size: 14px; color: var(--text-secondary); font-weight: 500; }
+  .money .hint { font-size: 13px; color: var(--text-secondary); }
+
+  details { margin-top: 14px; }
+  summary { cursor: pointer; font-size: 14px; color: var(--text-secondary); }
+  table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 13px; }
+  th, td { text-align: right; padding: 6px 8px; border-bottom: 1px solid var(--grid); }
+  th:first-child, td:first-child { text-align: left; }
+  th { font-weight: 600; color: var(--text-secondary); }
+
+  footer { margin-top: 18px; font-size: 12px; color: var(--text-secondary); line-height: 1.6; }
+  footer code { font-size: 12px; }
+
+  .tip { position: fixed; pointer-events: none; z-index: 10; background: var(--tooltip-bg); color: var(--tooltip-text); font-size: 13px; padding: 8px 10px; border-radius: 8px; max-width: 260px; opacity: 0; transition: opacity .1s; }
+  .tip.show { opacity: 1; }
+
+  @media (max-width: 860px) {
+    .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .funnels, .money { grid-template-columns: 1fr; }
+    .meta { text-align: left; }
+  }
+  @media (max-width: 480px) {
+    .step { grid-template-columns: 104px 1fr 96px; gap: 8px; }
+    .step-val span { white-space: normal; }
+    .kpi .value { font-size: 36px; }
+  }
+  @media (forced-colors: active) {
+    .bar { forced-color-adjust: none; background: CanvasText !important; }
+  }
+</style>
+</head>
+<body class="viz-root">
+<div class="wrap">
+  <header>
+    <div>
+      <p class="eyebrow">The Question Funnel · Landing page → Shopify & CRM</p>
+      <h1>Click to purchase & sign-up results</h1>
+      <p class="sub">What visitors did on the landing page, and how many of them went on to buy the book or sign up for the free chapter.</p>
+    </div>
+    <div class="meta">
+      <div>Period: <strong id="period">-</strong></div>
+      <div>Updated: <strong id="updated">-</strong></div>
+      <div>Source: Google Analytics 4</div>
+    </div>
+  </header>
+
+  <div class="banner" id="sample-banner" role="status">
+    Showing sample numbers. Real figures from Google Analytics 4 replace these automatically on the first daily sync.
+  </div>
+
+  <section class="kpis" aria-label="Headline numbers">
+    <div class="card kpi">
+      <div class="label"><span class="dot" style="background:var(--buy)"></span>Buy clicks</div>
+      <div class="value" id="k-buy">-</div>
+      <div class="hint">People who clicked "Buy the Book"</div>
+    </div>
+    <div class="card kpi">
+      <div class="label"><span class="dot" style="background:var(--buy)"></span>Purchases</div>
+      <div class="value" id="k-pur">-</div>
+      <div class="hint">Paid orders on the Shopify store</div>
+    </div>
+    <div class="card kpi">
+      <div class="label"><span class="dot" style="background:var(--signup)"></span>Sign Up clicks</div>
+      <div class="value" id="k-suc">-</div>
+      <div class="hint">People who clicked "Read Chapter 1 Free"</div>
+    </div>
+    <div class="card kpi">
+      <div class="label"><span class="dot" style="background:var(--signup)"></span>Sign-ups</div>
+      <div class="value" id="k-sig">-</div>
+      <div class="hint">Forms actually submitted (sent to HubSpot)</div>
+    </div>
+  </section>
+
+  <section class="funnels">
+    <div class="card">
+      <h2>Purchase journey</h2>
+      <p class="card-sub">From landing on the page to a paid order. Bar length is relative to the first step.</p>
+      <div id="f-buy"></div>
+      <p class="takeaway" id="t-buy"></p>
+    </div>
+    <div class="card">
+      <h2>Sign-up journey</h2>
+      <p class="card-sub">From the free-chapter button to a completed form.</p>
+      <div id="f-sig"></div>
+      <p class="takeaway" id="t-sig"></p>
+    </div>
+  </section>
+
+  <section class="money" aria-label="Revenue">
+    <div class="card">
+      <div class="label">Revenue</div>
+      <div class="value" id="m-rev">-</div>
+      <div class="hint">All purchases in the period</div>
+    </div>
+    <div class="card">
+      <div class="label">Average order</div>
+      <div class="value" id="m-aov">-</div>
+      <div class="hint">Book is $19; the templates add-on is $9</div>
+    </div>
+    <div class="card">
+      <div class="label">Orders with the add-on</div>
+      <div class="value" id="m-up">-</div>
+      <div class="hint" id="m-up-hint">Upsell offered in the cart</div>
+    </div>
+  </section>
+
+  <details>
+    <summary>Show the numbers as a table (by day)</summary>
+    <table id="daily">
+      <thead><tr><th>Date</th><th>Visitors</th><th>Buy clicks</th><th>Checkouts</th><th>Purchases</th><th>Revenue</th><th>Sign Up clicks</th><th>Sign-ups</th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </details>
+
+  <footer>
+    How it's measured: Buy and Sign Up clicks and completed sign-ups are tracked on the WordPress landing page with Google Tag Manager.
+    Checkouts and purchases come from a Shopify custom pixel that continues the same GA4 visitor ID, so one person can be followed from click to purchase.
+    Numbers are event counts, refreshed once a day from the GA4 Data API (GA4 can take up to 24 hours to finalise a day).
+  </footer>
+</div>
+<div class="tip" id="tip" role="tooltip"></div>
+
+<!-- Fallback so the page also works when opened straight from disk (file://), where fetch() is blocked. -->
+<script id="fallback-data" type="application/json">
+{"sample":true,"generated_at":"2026-12-10T16:00:00+05:00","date_range":{"start":"2026-12-10","end":"2026-12-10"},"currency":"USD",
+ "totals":{"landing_visitors":12,"buy_clicks":5,"checkouts":3,"purchases":2,"signup_clicks":6,"signups":4,"revenue":47,"upsell_orders":1},
+ "daily":[{"date":"2026-12-10","landing_visitors":12,"buy_clicks":5,"signup_clicks":6,"signups":4,"checkouts":3,"purchases":2,"revenue":47}]}
+</script>
+<script>
+(function () {
+  const $ = (id) => document.getElementById(id);
+  const tip = $('tip');
+  const num = (n) => (Number(n) || 0).toLocaleString('en-US');
+  const pct = (a, b) => (b > 0 ? Math.round((a / b) * 100) : 0);
+
+  function money(n, cur) {
+    try { return new Intl.NumberFormat('en-US', { style: 'currency', currency: cur || 'USD', maximumFractionDigits: (n % 1 ? 2 : 0) }).format(n || 0); }
+    catch (e) { return '$' + (n || 0); }
+  }
+  function fmtDate(iso) {
+    if (!iso) return '-';
+    const d = new Date(iso.length === 10 ? iso + 'T12:00:00' : iso);
+    return isNaN(d) ? iso : d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+  }
+  function fmtStamp(iso) {
+    const d = new Date(iso);
+    return isNaN(d) ? '-' : d.toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+  }
+
+  function showTip(e, html) {
+    tip.innerHTML = html;
+    tip.classList.add('show');
+    const pad = 14, w = tip.offsetWidth, h = tip.offsetHeight;
+    let x = e.clientX + pad, y = e.clientY + pad;
+    if (x + w > window.innerWidth - 8) x = e.clientX - w - pad;
+    if (y + h > window.innerHeight - 8) y = e.clientY - h - pad;
+    tip.style.left = x + 'px'; tip.style.top = y + 'px';
+  }
+  function hideTip() { tip.classList.remove('show'); }
+
+  // steps: [{name, value, note}] ; color: CSS var
+  function funnel(el, steps, color) {
+    el.innerHTML = '';
+    const base = Math.max(steps[0].value, 1);
+    steps.forEach((s, i) => {
+      const prev = i ? steps[i - 1].value : null;
+      const conv = i ? pct(s.value, prev) : null;
+      const row = document.createElement('div');
+      row.className = 'step';
+      const width = Math.min(100, Math.max((s.value / base) * 100, s.value > 0 ? 1.5 : 0));
+      row.innerHTML =
+        '<div class="step-name">' + s.name + '</div>' +
+        '<div class="bar-track"><div class="bar" style="width:' + width + '%;background:var(' + color + ')"></div></div>' +
+        '<div class="step-val"><b>' + num(s.value) + '</b>' + (i ? '<span>' + conv + '% of previous step</span>' : '<span>starting point</span>') + '</div>';
+      const hit = row.querySelector('.bar-track');
+      const html = '<b>' + s.name + '</b><br>' + num(s.value) + ' ' + (s.unit || 'events') +
+        (i ? '<br>' + conv + '% of "' + steps[i - 1].name + '"' : '') +
+        (i ? '<br>' + pct(s.value, steps[0].value) + '% of "' + steps[0].name + '"' : '') +
+        (s.note ? '<br><span style="opacity:.8">' + s.note + '</span>' : '');
+      hit.addEventListener('mousemove', (e) => showTip(e, html));
+      hit.addEventListener('mouseleave', hideTip);
+      el.appendChild(row);
+    });
+  }
+
+  function render(d) {
+    const t = d.totals || {};
+    const cur = d.currency || 'USD';
+    $('sample-banner').classList.toggle('show', !!d.sample);
+    const r = d.date_range || {};
+    $('period').textContent = r.start === r.end ? fmtDate(r.start) : fmtDate(r.start) + ' – ' + fmtDate(r.end);
+    $('updated').textContent = fmtStamp(d.generated_at);
+
+    $('k-buy').textContent = num(t.buy_clicks);
+    $('k-pur').textContent = num(t.purchases);
+    $('k-suc').textContent = num(t.signup_clicks);
+    $('k-sig').textContent = num(t.signups);
+
+    funnel($('f-buy'), [
+      { name: 'Visited landing page', value: t.landing_visitors || 0, unit: 'visitors' },
+      { name: 'Clicked Buy', value: t.buy_clicks || 0, unit: 'clicks' },
+      { name: 'Started checkout', value: t.checkouts || 0, unit: 'checkouts', note: 'Reached Shopify checkout (after the cart upsell)' },
+      { name: 'Purchased', value: t.purchases || 0, unit: 'orders' }
+    ], '--buy');
+    funnel($('f-sig'), [
+      { name: 'Clicked Sign Up', value: t.signup_clicks || 0, unit: 'clicks', note: 'Opens the free-chapter pop-up' },
+      { name: 'Signed up', value: t.signups || 0, unit: 'sign-ups', note: 'Form submitted; contact created in HubSpot' }
+    ], '--signup');
+
+    $('t-buy').innerHTML = '<b>' + num(t.purchases) + ' of ' + num(t.buy_clicks) + '</b> Buy clicks turned into a purchase (' + pct(t.purchases, t.buy_clicks) + '%).';
+    $('t-sig').innerHTML = '<b>' + num(t.signups) + ' of ' + num(t.signup_clicks) + '</b> Sign Up clicks became a sign-up (' + pct(t.signups, t.signup_clicks) + '%).';
+
+    $('m-rev').textContent = money(t.revenue, cur);
+    $('m-aov').textContent = t.purchases ? money(Math.round((t.revenue / t.purchases) * 100) / 100, cur) : '-';
+    $('m-up').textContent = num(t.upsell_orders) + (t.purchases ? ' of ' + num(t.purchases) : '');
+    $('m-up-hint').textContent = 'Upsell offered in the cart · ' + pct(t.upsell_orders, t.purchases) + '% take rate';
+
+    const tb = document.querySelector('#daily tbody');
+    tb.innerHTML = '';
+    (d.daily || []).forEach((r) => {
+      const tr = document.createElement('tr');
+      tr.innerHTML = '<td>' + fmtDate(r.date) + '</td><td>' + num(r.landing_visitors) + '</td><td>' + num(r.buy_clicks) + '</td><td>' + num(r.checkouts) +
+        '</td><td>' + num(r.purchases) + '</td><td>' + money(r.revenue, cur) + '</td><td>' + num(r.signup_clicks) + '</td><td>' + num(r.signups) + '</td>';
+      tb.appendChild(tr);
+    });
+  }
+
+  const fallback = () => JSON.parse(document.getElementById('fallback-data').textContent);
+  fetch('data.json', { cache: 'no-store' })
+    .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
+    .then(render)
+    .catch(() => render(fallback()));
+})();
+</script>
+</body>
+</html>
