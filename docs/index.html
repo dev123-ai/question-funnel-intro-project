@@ -73,6 +73,8 @@
   .live-item.bump b { color: #1f9d55; }
   .live-note { flex-basis: 100%; font-size: 12px; color: var(--text-secondary); margin-top: -2px; }
   @media (prefers-reduced-motion: reduce) { .pulse { animation: none; } }
+  .live-badge { margin-left: auto; font-size: 11px; font-weight: 600; letter-spacing: .02em; color: #1f9d55; border: 1px solid currentColor; border-radius: 999px; padding: 1px 8px; vertical-align: middle; }
+  h2 .live-badge { margin-left: 6px; }
   .kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-bottom: 14px; }
   .card { background: var(--surface-1); border: 1px solid var(--border); border-radius: 14px; padding: 18px 20px; }
   .kpi .label { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 500; color: var(--text-secondary); }
@@ -159,22 +161,22 @@
 
   <section class="kpis" aria-label="Headline numbers">
     <div class="card kpi">
-      <div class="label"><span class="dot" style="background:var(--buy)"></span>Buy clicks</div>
+      <div class="label"><span class="dot" style="background:var(--buy)"></span>Buy clicks<span class="live-badge" hidden>includes live</span></div>
       <div class="value" id="k-buy">-</div>
       <div class="hint">People who clicked "Buy the Book"</div>
     </div>
     <div class="card kpi">
-      <div class="label"><span class="dot" style="background:var(--buy)"></span>Purchases</div>
+      <div class="label"><span class="dot" style="background:var(--buy)"></span>Purchases<span class="live-badge" hidden>includes live</span></div>
       <div class="value" id="k-pur">-</div>
       <div class="hint">Paid orders on the Shopify store</div>
     </div>
     <div class="card kpi">
-      <div class="label"><span class="dot" style="background:var(--signup)"></span>Sign Up clicks</div>
+      <div class="label"><span class="dot" style="background:var(--signup)"></span>Sign Up clicks<span class="live-badge" hidden>includes live</span></div>
       <div class="value" id="k-suc">-</div>
       <div class="hint">People who clicked "Read Chapter 1 Free"</div>
     </div>
     <div class="card kpi">
-      <div class="label"><span class="dot" style="background:var(--signup)"></span>Sign-ups</div>
+      <div class="label"><span class="dot" style="background:var(--signup)"></span>Sign-ups<span class="live-badge" hidden>includes live</span></div>
       <div class="value" id="k-sig">-</div>
       <div class="hint">Forms actually submitted (sent to HubSpot)</div>
     </div>
@@ -182,13 +184,13 @@
 
   <section class="funnels">
     <div class="card">
-      <h2>Purchase journey</h2>
+      <h2>Purchase journey <span class="live-badge" hidden>includes live</span></h2>
       <p class="card-sub">From landing on the page to a paid order. Bar length is relative to the first step.</p>
       <div id="f-buy"></div>
       <p class="takeaway" id="t-buy"></p>
     </div>
     <div class="card">
-      <h2>Sign-up journey</h2>
+      <h2>Sign-up journey <span class="live-badge" hidden>includes live</span></h2>
       <p class="card-sub">From the free-chapter button to a completed form.</p>
       <div id="f-sig"></div>
       <p class="takeaway" id="t-sig"></p>
@@ -292,14 +294,33 @@
     });
   }
 
+  // While GA4 is still processing, the processed totals lag behind Realtime. Show the higher of the
+  // two per metric (never the sum), so a new click or sign-up shows up straight away without double counting.
+  function mergeLive(totals, live) {
+    const t = Object.assign({}, totals || {});
+    let boosted = false;
+    if (live && live.counts) {
+      const pairs = { buy_clicks: 'buy_clicks', signup_clicks: 'signup_clicks', signups: 'signups', checkouts: 'checkouts', purchases: 'purchases' };
+      Object.keys(pairs).forEach((k) => {
+        const lv = Number(live.counts[pairs[k]]) || 0;
+        if (lv > (Number(t[k]) || 0)) { t[k] = lv; boosted = true; }
+      });
+      const au = Number(live.active_users) || 0;
+      if (au > (Number(t.landing_visitors) || 0)) { t.landing_visitors = au; boosted = true; }
+    }
+    return { t, boosted };
+  }
+
   function render(d) {
-    const t = d.totals || {};
+    const merged = mergeLive(d.totals, d.live);
+    const t = merged.t;
+    document.querySelectorAll('.live-badge').forEach((b) => { b.hidden = !merged.boosted; });
     const cur = d.currency || 'USD';
-    const empty = !d.sample && ['buy_clicks', 'signup_clicks', 'signups', 'purchases'].every((k) => !Number(t[k]));
+    const empty = !d.sample && ['buy_clicks', 'signup_clicks', 'signups', 'purchases'].every((k) => !Number((d.totals || {})[k]));
     const banner = $('sample-banner');
     banner.textContent = d.sample
       ? 'Showing sample numbers. Real figures from Google Analytics 4 replace these automatically once the live feed is connected.'
-      : 'Connected to Google Analytics 4. GA4 is still processing the first day of events (this can take up to 24 hours); the totals below fill in automatically. New clicks and sign-ups show in the live strip within about a minute.';
+      : 'Connected to Google Analytics 4. GA4 is still processing the first day of events (this can take up to 24 hours); until then the cards below include live activity from the last 30 minutes, and the full totals fill in automatically.';
     banner.classList.toggle('show', !!d.sample || empty);
     const r = d.date_range || {};
     $('period').textContent = r.start === r.end ? fmtDate(r.start) : fmtDate(r.start) + ' – ' + fmtDate(r.end);
