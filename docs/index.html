@@ -63,6 +63,16 @@
   .banner { display: none; background: var(--warn-bg); color: var(--warn-text); border-radius: 10px; padding: 10px 14px; font-size: 14px; margin-bottom: 18px; }
   .banner.show { display: block; }
 
+  .live { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 22px; margin-bottom: 14px; padding: 14px 20px; }
+  .live-title { display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: 14px; margin-right: 6px; }
+  .pulse { width: 9px; height: 9px; border-radius: 50%; background: #1f9d55; box-shadow: 0 0 0 0 rgba(31,157,85,.6); animation: pulse 1.8s infinite; }
+  .pulse.off { background: var(--text-secondary); animation: none; }
+  @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(31,157,85,.55); } 70% { box-shadow: 0 0 0 9px rgba(31,157,85,0); } 100% { box-shadow: 0 0 0 0 rgba(31,157,85,0); } }
+  .live-item { font-size: 13px; color: var(--text-secondary); white-space: nowrap; }
+  .live-item b { font-size: 18px; color: var(--text-primary); font-weight: 700; margin-right: 4px; }
+  .live-item.bump b { color: #1f9d55; }
+  .live-note { flex-basis: 100%; font-size: 12px; color: var(--text-secondary); margin-top: -2px; }
+  @media (prefers-reduced-motion: reduce) { .pulse { animation: none; } }
   .kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-bottom: 14px; }
   .card { background: var(--surface-1); border: 1px solid var(--border); border-radius: 14px; padding: 18px 20px; }
   .kpi .label { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 500; color: var(--text-secondary); }
@@ -135,6 +145,17 @@
   <div class="banner" id="sample-banner" role="status">
     Showing sample numbers. Real figures from Google Analytics 4 replace these automatically on the first daily sync.
   </div>
+
+  <section class="card live" id="live" aria-label="Live activity, last 30 minutes" aria-live="polite" hidden>
+    <div class="live-title"><span class="pulse" id="live-dot"></span>Live right now <span style="font-weight:400;color:var(--text-secondary)">· last 30 min</span></div>
+    <div class="live-item"><b id="l-users">0</b>visitors</div>
+    <div class="live-item"><b id="l-buy">0</b>Buy clicks</div>
+    <div class="live-item"><b id="l-chk">0</b>checkouts</div>
+    <div class="live-item"><b id="l-pur">0</b>purchases</div>
+    <div class="live-item"><b id="l-suc">0</b>Sign Up clicks</div>
+    <div class="live-item"><b id="l-sig">0</b>sign-ups</div>
+    <div class="live-note" id="live-note">From GA4 Realtime, refreshed every 30 seconds. Totals below come from GA4's processed reports, which can lag by a few hours.</div>
+  </section>
 
   <section class="kpis" aria-label="Headline numbers">
     <div class="card kpi">
@@ -278,7 +299,7 @@
     const banner = $('sample-banner');
     banner.textContent = d.sample
       ? 'Showing sample numbers. Real figures from Google Analytics 4 replace these automatically once the live feed is connected.'
-      : 'Connected to Google Analytics 4. GA4 is still processing the first day of events (this can take up to 24 hours); the numbers below fill in automatically.';
+      : 'Connected to Google Analytics 4. GA4 is still processing the first day of events (this can take up to 24 hours); the totals below fill in automatically. New clicks and sign-ups show in the live strip within about a minute.';
     banner.classList.toggle('show', !!d.sample || empty);
     const r = d.date_range || {};
     $('period').textContent = r.start === r.end ? fmtDate(r.start) : fmtDate(r.start) + ' – ' + fmtDate(r.end);
@@ -323,10 +344,38 @@
   const fallback = () => JSON.parse(document.getElementById('fallback-data').textContent);
   const getJson = (url) => fetch(url, { cache: 'no-store' }).then((r) => (r.ok ? r.json() : Promise.reject(r.status)));
   const valid = (d) => (d && d.totals ? d : Promise.reject('bad data'));
-  (FEED_URL ? getJson(FEED_URL).then(valid) : Promise.reject('no feed'))
-    .catch(() => getJson('data.json').then(valid))
-    .then(render)
-    .catch(() => render(fallback()));
+  const prevLive = {};
+  function renderLive(live) {
+    const box = $('live');
+    if (!live || !live.counts) { box.hidden = true; return; }
+    box.hidden = false;
+    const c = live.counts;
+    const map = { 'l-users': live.active_users, 'l-buy': c.buy_clicks, 'l-chk': c.checkouts, 'l-pur': c.purchases, 'l-suc': c.signup_clicks, 'l-sig': c.signups };
+    Object.keys(map).forEach((id) => {
+      const v = Number(map[id]) || 0;
+      const el = $(id);
+      el.textContent = num(v);
+      const item = el.parentElement;
+      if (prevLive[id] !== undefined && v > prevLive[id]) {
+        item.classList.add('bump');
+        setTimeout(() => item.classList.remove('bump'), 4000);
+      }
+      prevLive[id] = v;
+    });
+    $('live-dot').classList.remove('off');
+  }
+
+  function load(first) {
+    return (FEED_URL ? getJson(FEED_URL).then(valid) : Promise.reject('no feed'))
+      .then((d) => { render(d); renderLive(d.live); return true; })
+      .catch(() => {
+        if (!first) { $('live-dot').classList.add('off'); return false; }
+        return getJson('data.json').then(valid).then(render).catch(() => render(fallback()));
+      });
+  }
+  load(true).then((live) => {
+    if (FEED_URL) setInterval(() => { if (!document.hidden) load(false); }, 30000);
+  });
 })();
 </script>
 </body>
