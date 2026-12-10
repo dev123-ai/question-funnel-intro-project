@@ -84,7 +84,26 @@ function buildLive_() {
   }, 'properties/' + PROPERTY_ID);
   var active = users.rows && users.rows[0] ? Number(users.rows[0].metricValues[0].value) : 0;
 
-  return { window_minutes: 30, generated_at: new Date().toISOString(), active_users: active, counts: counts };
+  // Minute-by-minute activity for the live chart (index 0 = this minute, 29 = 29 minutes ago).
+  var PURCHASE_PATH = { buy_click: 1, begin_checkout: 1, purchase: 1 };
+  var timeline = [];
+  for (var i = 0; i < 30; i++) timeline.push({ minutes_ago: i, purchase_path: 0, signup_path: 0 });
+  var perMin = AnalyticsData.Properties.runRealtimeReport({
+    dimensions: [{ name: 'minutesAgo' }, { name: 'eventName' }],
+    metrics: [{ name: 'eventCount' }],
+    dimensionFilter: { filter: { fieldName: 'eventName', inListFilter: { values: Object.keys(EVENTS) } } },
+    minuteRanges: [{ name: 'last30', startMinutesAgo: 29, endMinutesAgo: 0 }],
+    limit: 1000
+  }, 'properties/' + PROPERTY_ID);
+  (perMin.rows || []).forEach(function (row) {
+    var m = Number(row.dimensionValues[0].value);
+    var ev = row.dimensionValues[1].value;
+    if (m >= 0 && m < 30) {
+      timeline[m][PURCHASE_PATH[ev] ? 'purchase_path' : 'signup_path'] += Number(row.metricValues[0].value);
+    }
+  });
+
+  return { window_minutes: 30, generated_at: new Date().toISOString(), active_users: active, counts: counts, timeline: timeline };
 }
 
 function buildData_() {
