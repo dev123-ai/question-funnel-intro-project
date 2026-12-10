@@ -3,400 +3,533 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>The Question Funnel - Click to purchase & sign-up dashboard</title>
-<meta name="description" content="One-page results dashboard: Buy clicks, Sign Up clicks, sign-ups and purchases from the landing page, from Google Analytics 4.">
+<title>The Question Funnel · Click to purchase & sign-up dashboard</title>
+<meta name="description" content="Live results dashboard: Buy clicks, Sign Up clicks, sign-ups and purchases from the landing page, from Google Analytics 4.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
   .viz-root {
     color-scheme: light;
-    --page:           #f6f3ee;
+    --page:           #f4f5f7;
     --surface-1:      #ffffff;
-    --border:         #e7e1d8;
-    --grid:           #efeae2;
-    --track:          #f1ece4;
-    --text-primary:   #191919;
-    --text-secondary: #666666;
+    --surface-2:      #f8f9fb;
+    --border:         #e5e7eb;
+    --grid:           #eef0f3;
+    --track:          #eef1f5;
+    --text-primary:   #111827;
+    --text-secondary: #6b7280;
+    --text-muted:     #9ca3af;
     --brand:          #14213d;
+    --brand-ink:      #ffffff;
     --buy:            #257de0;   /* categorical slot 1: purchase path */
+    --buy-soft:       #e8f1fc;
     --signup:         #f47230;   /* categorical slot 2: sign-up path */
-    --warn-bg:        #fff4dc;
-    --warn-text:      #6b4a00;
-    --tooltip-bg:     #191919;
+    --signup-soft:    #fef0e8;
+    --good:           #12805c;
+    --good-soft:      #e7f6ef;
+    --info-soft:      #eef2ff;
+    --info-ink:       #3730a3;
+    --tooltip-bg:     #111827;
     --tooltip-text:   #ffffff;
+    --shadow:         0 1px 2px rgba(16,24,40,.04), 0 1px 3px rgba(16,24,40,.06);
   }
   @media (prefers-color-scheme: dark) {
     :root:where(:not([data-theme="light"])) .viz-root {
       color-scheme: dark;
-      --page: #111111; --surface-1: #191919; --border: #2b2b2b; --grid: #262626; --track: #242424;
-      --text-primary: #efefef; --text-secondary: #9c9c9c; --brand: #efefef;
-      --buy: #338ced; --signup: #e76624; --warn-bg: #3a2e12; --warn-text: #f5d38a;
-      --tooltip-bg: #efefef; --tooltip-text: #191919;
+      --page: #0d0f12; --surface-1: #16191e; --surface-2: #1b1f25; --border: #262b33; --grid: #22272e; --track: #232830;
+      --text-primary: #eef0f3; --text-secondary: #9aa3af; --text-muted: #6b7280; --brand: #eef0f3; --brand-ink: #0d0f12;
+      --buy: #338ced; --buy-soft: #15253a; --signup: #e76624; --signup-soft: #33200f; --good: #34c38f; --good-soft: #10291f;
+      --info-soft: #1c1f3a; --info-ink: #c7d2fe; --tooltip-bg: #eef0f3; --tooltip-text: #111827; --shadow: none;
     }
   }
   :root[data-theme="dark"] .viz-root {
     color-scheme: dark;
-    --page: #111111; --surface-1: #191919; --border: #2b2b2b; --grid: #262626; --track: #242424;
-    --text-primary: #efefef; --text-secondary: #9c9c9c; --brand: #efefef;
-    --buy: #338ced; --signup: #e76624; --warn-bg: #3a2e12; --warn-text: #f5d38a;
-    --tooltip-bg: #efefef; --tooltip-text: #191919;
+    --page: #0d0f12; --surface-1: #16191e; --surface-2: #1b1f25; --border: #262b33; --grid: #22272e; --track: #232830;
+    --text-primary: #eef0f3; --text-secondary: #9aa3af; --text-muted: #6b7280; --brand: #eef0f3; --brand-ink: #0d0f12;
+    --buy: #338ced; --buy-soft: #15253a; --signup: #e76624; --signup-soft: #33200f; --good: #34c38f; --good-soft: #10291f;
+    --info-soft: #1c1f3a; --info-ink: #c7d2fe; --tooltip-bg: #eef0f3; --tooltip-text: #111827; --shadow: none;
   }
 
   * { box-sizing: border-box; }
   html, body { margin: 0; }
-  body.viz-root {
-    background: var(--page);
-    color: var(--text-primary);
-    font: 15px/1.5 Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-    font-variant-numeric: tabular-nums;
-  }
-  .wrap { max-width: 1120px; margin: 0 auto; padding: 28px 24px 40px; }
+  body.viz-root { background: var(--page); color: var(--text-primary); font: 14px/1.5 Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; font-variant-numeric: tabular-nums; -webkit-font-smoothing: antialiased; }
+  .wrap { max-width: 1200px; margin: 0 auto; padding: 0 24px 40px; }
 
-  header { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px 24px; margin-bottom: 18px; }
-  .eyebrow { font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--text-secondary); margin: 0 0 4px; }
-  h1 { font: 700 30px/1.15 "Playfair Display", Georgia, serif; color: var(--brand); margin: 0; }
-  .sub { margin: 6px 0 0; color: var(--text-secondary); max-width: 640px; }
-  .meta { text-align: right; font-size: 13px; color: var(--text-secondary); }
-  .meta strong { color: var(--text-primary); font-weight: 600; }
+  /* Top bar */
+  .topbar { background: var(--surface-1); border-bottom: 1px solid var(--border); margin-bottom: 22px; }
+  .topbar .wrap { display: flex; align-items: center; gap: 14px; padding-top: 14px; padding-bottom: 14px; flex-wrap: wrap; }
+  .logo { width: 36px; height: 36px; border-radius: 9px; background: var(--brand); display: grid; place-items: center; flex: none; }
+  .logo svg { width: 20px; height: 20px; }
+  .brand-name { font-weight: 700; font-size: 15px; line-height: 1.2; }
+  .brand-sub { font-size: 12px; color: var(--text-secondary); }
+  .spacer { flex: 1; }
+  .pill { display: inline-flex; align-items: center; gap: 7px; border: 1px solid var(--border); background: var(--surface-2); border-radius: 999px; padding: 5px 11px; font-size: 12px; color: var(--text-secondary); white-space: nowrap; }
+  .pill b { color: var(--text-primary); font-weight: 600; }
+  .dot-live { width: 8px; height: 8px; border-radius: 50%; background: var(--good); box-shadow: 0 0 0 0 rgba(18,128,92,.5); animation: pulse 2s infinite; }
+  .dot-live.off { background: var(--text-muted); animation: none; }
+  @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(18,128,92,.45); } 70% { box-shadow: 0 0 0 8px rgba(18,128,92,0); } 100% { box-shadow: 0 0 0 0 rgba(18,128,92,0); } }
 
-  .banner { display: none; background: var(--warn-bg); color: var(--warn-text); border-radius: 10px; padding: 10px 14px; font-size: 14px; margin-bottom: 18px; }
-  .banner.show { display: block; }
+  .title-row { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 10px 20px; margin-bottom: 16px; }
+  h1 { font-size: 24px; font-weight: 800; letter-spacing: -.02em; margin: 0; }
+  .sub { color: var(--text-secondary); margin: 4px 0 0; max-width: 680px; }
+  .notice { display: none; align-items: flex-start; gap: 10px; background: var(--info-soft); color: var(--info-ink); border-radius: 10px; padding: 10px 14px; font-size: 13px; margin-bottom: 16px; }
+  .notice.show { display: flex; }
+  .notice svg { flex: none; margin-top: 2px; }
 
-  .live { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 22px; margin-bottom: 14px; padding: 14px 20px; }
-  .live-title { display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: 14px; margin-right: 6px; }
-  .pulse { width: 9px; height: 9px; border-radius: 50%; background: #1f9d55; box-shadow: 0 0 0 0 rgba(31,157,85,.6); animation: pulse 1.8s infinite; }
-  .pulse.off { background: var(--text-secondary); animation: none; }
-  @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(31,157,85,.55); } 70% { box-shadow: 0 0 0 9px rgba(31,157,85,0); } 100% { box-shadow: 0 0 0 0 rgba(31,157,85,0); } }
-  .live-item { font-size: 13px; color: var(--text-secondary); white-space: nowrap; }
-  .live-item b { font-size: 18px; color: var(--text-primary); font-weight: 700; margin-right: 4px; }
-  .live-item.bump b { color: #1f9d55; }
-  .live-note { flex-basis: 100%; font-size: 12px; color: var(--text-secondary); margin-top: -2px; }
-  @media (prefers-reduced-motion: reduce) { .pulse { animation: none; } }
-  .live-badge { margin-left: auto; font-size: 11px; font-weight: 600; letter-spacing: .02em; color: #1f9d55; border: 1px solid currentColor; border-radius: 999px; padding: 1px 8px; vertical-align: middle; }
-  h2 .live-badge { margin-left: 6px; }
-  .kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-bottom: 14px; }
-  .card { background: var(--surface-1); border: 1px solid var(--border); border-radius: 14px; padding: 18px 20px; }
-  .kpi .label { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 500; color: var(--text-secondary); }
-  .dot { width: 10px; height: 10px; border-radius: 50%; flex: none; }
-  .kpi .value { font-size: 44px; font-weight: 700; line-height: 1.1; margin: 8px 0 4px; letter-spacing: -.01em; }
-  .kpi .hint { font-size: 13px; color: var(--text-secondary); }
+  /* Cards */
+  .card { background: var(--surface-1); border: 1px solid var(--border); border-radius: 14px; box-shadow: var(--shadow); padding: 18px 20px; min-width: 0; }
+  .card-head { display: flex; align-items: center; gap: 8px; margin-bottom: 2px; }
+  h2 { font-size: 15px; font-weight: 700; margin: 0; }
+  .card-sub { font-size: 12.5px; color: var(--text-secondary); margin: 0 0 16px; }
+  .tag { margin-left: auto; font-size: 11px; font-weight: 600; color: var(--good); background: var(--good-soft); border-radius: 999px; padding: 2px 8px; white-space: nowrap; }
+  .tag[hidden] { display: none; }
 
-  .funnels { display: grid; grid-template-columns: 1.25fr 1fr; gap: 14px; margin-bottom: 14px; }
-  h2 { font-size: 16px; font-weight: 600; margin: 0 0 2px; }
-  .card-sub { font-size: 13px; color: var(--text-secondary); margin: 0 0 16px; }
-  .step { display: grid; grid-template-columns: 150px 1fr 150px; align-items: center; gap: 12px; padding: 6px 0; }
-  .step-name { font-size: 14px; }
-  .bar-track { position: relative; height: 26px; background: var(--track); border-radius: 4px; }
-  .bar { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 0 4px 4px 0; min-width: 4px; cursor: default; transition: opacity .15s; }
-  .bar:hover { opacity: .85; }
-  .step-val { text-align: right; font-size: 14px; }
-  .step-val b { font-weight: 600; font-size: 16px; }
-  .step-val span { display: block; font-size: 12px; color: var(--text-secondary); white-space: nowrap; }
-  .takeaway { margin: 14px 0 0; padding-top: 12px; border-top: 1px solid var(--grid); font-size: 14px; }
-  .takeaway b { font-weight: 600; }
+  .grid { display: grid; gap: 16px; margin-bottom: 16px; }
+  .kpis { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .row-a { grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr); }
+  .row-b { grid-template-columns: minmax(0, 1fr) minmax(0, 1.65fr); }
 
-  .money { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
-  .money .value { font-size: 28px; font-weight: 700; margin: 4px 0 2px; }
-  .money .label { font-size: 14px; color: var(--text-secondary); font-weight: 500; }
-  .money .hint { font-size: 13px; color: var(--text-secondary); }
+  .kpi { position: relative; overflow: hidden; }
+  .kpi::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--accent); }
+  .kpi .top { display: flex; align-items: center; gap: 10px; }
+  .icon { width: 34px; height: 34px; border-radius: 9px; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent); flex: none; }
+  .icon svg { width: 18px; height: 18px; }
+  .kpi .label { font-size: 13px; font-weight: 600; color: var(--text-secondary); }
+  .kpi .value { font-size: 38px; font-weight: 800; letter-spacing: -.02em; line-height: 1.1; margin: 14px 0 6px; }
+  .kpi .rate { font-size: 12.5px; color: var(--text-secondary); }
+  .kpi .rate b { color: var(--text-primary); font-weight: 600; }
+  .kpi.bump .value { color: var(--good); transition: color .3s; }
 
-  details { margin-top: 14px; }
-  summary { cursor: pointer; font-size: 14px; color: var(--text-secondary); }
-  table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 13px; }
-  th, td { text-align: right; padding: 6px 8px; border-bottom: 1px solid var(--grid); }
+  /* Funnel */
+  .fstep { display: grid; grid-template-columns: 150px minmax(0, 1fr) 70px; align-items: center; gap: 14px; }
+  .fname { font-size: 13.5px; font-weight: 500; }
+  .fname small { display: block; color: var(--text-muted); font-size: 11.5px; font-weight: 400; }
+  .ftrack { position: relative; height: 34px; background: var(--track); border-radius: 6px; }
+  .fbar { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 6px; min-width: 6px; transition: width .5s ease; }
+  .fval { text-align: right; font-size: 20px; font-weight: 700; }
+  .fdrop { display: grid; grid-template-columns: 150px minmax(0, 1fr) 70px; gap: 14px; padding: 4px 0; }
+  .fdrop span { grid-column: 2 / 4; font-size: 11.5px; color: var(--text-secondary); padding-left: 2px; }
+  .fdrop span b { color: var(--text-primary); font-weight: 600; }
+  .ftrack:hover .fbar { filter: brightness(1.06); }
+  .takeaway { margin: 16px 0 0; padding-top: 14px; border-top: 1px solid var(--grid); font-size: 13px; color: var(--text-secondary); }
+  .takeaway b { color: var(--text-primary); }
+
+  /* Revenue */
+  .rev-big { font-size: 40px; font-weight: 800; letter-spacing: -.02em; line-height: 1.1; margin: 6px 0 2px; }
+  .rev-sub { font-size: 12.5px; color: var(--text-secondary); margin-bottom: 18px; }
+  .mini { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 18px; }
+  .mini div { background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; }
+  .mini small { display: block; font-size: 11.5px; color: var(--text-secondary); }
+  .mini b { font-size: 18px; font-weight: 700; }
+  .meter-label { display: flex; justify-content: space-between; font-size: 12.5px; color: var(--text-secondary); margin-bottom: 6px; }
+  .meter-label b { color: var(--text-primary); }
+  .meter { height: 10px; background: var(--track); border-radius: 999px; overflow: hidden; }
+  .meter i { display: block; height: 100%; background: var(--buy); border-radius: 999px; transition: width .5s ease; }
+  .meter-note { font-size: 12px; color: var(--text-secondary); margin-top: 8px; }
+
+  /* Live chart */
+  .live-stats { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-bottom: 14px; }
+  .live-stats div { font-size: 12.5px; color: var(--text-secondary); }
+  .live-stats b { font-size: 16px; font-weight: 700; color: var(--text-primary); margin-right: 3px; }
+  .legend { display: flex; gap: 14px; font-size: 12px; color: var(--text-secondary); margin-left: auto; }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .legend i { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+  .chart { position: relative; height: 150px; display: grid; grid-template-columns: repeat(30, minmax(0, 1fr)); align-items: end; gap: 3px; border-bottom: 1px solid var(--border); padding-top: 6px; }
+  .chart .gridline { position: absolute; left: 0; right: 0; border-top: 1px dashed var(--grid); pointer-events: none; }
+  .col { position: relative; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; gap: 2px; cursor: default; }
+  .col:hover { background: var(--surface-2); border-radius: 4px; }
+  .seg { width: 100%; border-radius: 4px 4px 0 0; }
+  .seg.b { background: var(--buy); }
+  .seg.s { background: var(--signup); }
+  .seg + .seg { border-radius: 0; }
+  .axis { display: flex; justify-content: space-between; font-size: 11px; color: var(--text-muted); margin-top: 6px; }
+  .empty-chart { position: absolute; inset: 0; display: grid; place-items: center; font-size: 12.5px; color: var(--text-muted); pointer-events: none; }
+
+  details { margin-top: 4px; }
+  summary { cursor: pointer; font-size: 13px; color: var(--text-secondary); padding: 4px 0; }
+  table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 12.5px; }
+  th, td { text-align: right; padding: 7px 8px; border-bottom: 1px solid var(--grid); }
   th:first-child, td:first-child { text-align: left; }
   th { font-weight: 600; color: var(--text-secondary); }
 
-  footer { margin-top: 18px; font-size: 12px; color: var(--text-secondary); line-height: 1.6; }
-  footer code { font-size: 12px; }
+  footer { margin-top: 18px; font-size: 12px; color: var(--text-secondary); line-height: 1.65; display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 16px; }
+  footer b { color: var(--text-primary); display: block; margin-bottom: 2px; }
 
-  .tip { position: fixed; pointer-events: none; z-index: 10; background: var(--tooltip-bg); color: var(--tooltip-text); font-size: 13px; padding: 8px 10px; border-radius: 8px; max-width: 260px; opacity: 0; transition: opacity .1s; }
+  .tip { position: fixed; pointer-events: none; z-index: 10; background: var(--tooltip-bg); color: var(--tooltip-text); font-size: 12.5px; line-height: 1.45; padding: 8px 10px; border-radius: 8px; max-width: 260px; opacity: 0; transition: opacity .1s; box-shadow: 0 6px 20px rgba(0,0,0,.18); }
   .tip.show { opacity: 1; }
 
-  @media (max-width: 860px) {
+  @media (max-width: 980px) {
     .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .funnels, .money { grid-template-columns: 1fr; }
-    .meta { text-align: left; }
+    .row-a, .row-b { grid-template-columns: 1fr; }
+    footer { grid-template-columns: 1fr; }
   }
-  @media (max-width: 480px) {
-    .step { grid-template-columns: 104px 1fr 96px; gap: 8px; }
-    .step-val span { white-space: normal; }
-    .kpi .value { font-size: 36px; }
+  @media (max-width: 520px) {
+    .wrap { padding: 0 14px 32px; }
+    .fstep, .fdrop { grid-template-columns: 104px minmax(0, 1fr) 44px; gap: 10px; }
+    .kpi .value { font-size: 32px; }
+    .chart { gap: 2px; }
+    .topbar .pill.src { display: none; }
   }
-  @media (forced-colors: active) {
-    .bar { forced-color-adjust: none; background: CanvasText !important; }
-  }
+  @media (prefers-reduced-motion: reduce) { .dot-live { animation: none; } .fbar, .meter i { transition: none; } }
+  @media (forced-colors: active) { .fbar, .seg, .meter i { forced-color-adjust: none; background: CanvasText !important; } }
 </style>
 </head>
 <body class="viz-root">
-<div class="wrap">
-  <header>
-    <div>
-      <p class="eyebrow">The Question Funnel · Landing page → Shopify & CRM</p>
-      <h1>Click to purchase & sign-up results</h1>
-      <p class="sub">What visitors did on the landing page, and how many of them went on to buy the book or sign up for the free chapter.</p>
-    </div>
-    <div class="meta">
-      <div>Period: <strong id="period">-</strong></div>
-      <div>Updated: <strong id="updated">-</strong></div>
-      <div>Source: Google Analytics 4</div>
-    </div>
-  </header>
 
-  <div class="banner" id="sample-banner" role="status">
-    Showing sample numbers. Real figures from Google Analytics 4 replace these automatically on the first daily sync.
+<div class="topbar">
+  <div class="wrap">
+    <div class="logo" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none"><path d="M3 5h18l-7 8v5l-4 2v-7L3 5z" fill="#E9A23B" style="stroke:var(--brand-ink)" stroke-width="1.2" stroke-linejoin="round"/></svg>
+    </div>
+    <div>
+      <div class="brand-name">The Question Funnel</div>
+      <div class="brand-sub">Landing page → Shopify store & HubSpot CRM</div>
+    </div>
+    <div class="spacer"></div>
+    <span class="pill" id="status-pill"><span class="dot-live" id="status-dot"></span><span id="status-text">Connecting…</span></span>
+    <span class="pill">Period <b id="period">–</b></span>
+    <span class="pill src">Source <b>Google Analytics 4</b></span>
+  </div>
+</div>
+
+<div class="wrap">
+  <div class="title-row">
+    <div>
+      <h1>Click to purchase & sign-up results</h1>
+      <p class="sub">What visitors did on the landing page, and how many went on to buy the book or sign up for the free chapter.</p>
+    </div>
   </div>
 
-  <section class="card live" id="live" aria-label="Live activity, last 30 minutes" aria-live="polite" hidden>
-    <div class="live-title"><span class="pulse" id="live-dot"></span>Live right now <span style="font-weight:400;color:var(--text-secondary)">· last 30 min</span></div>
-    <div class="live-item"><b id="l-users">0</b>visitors</div>
-    <div class="live-item"><b id="l-buy">0</b>Buy clicks</div>
-    <div class="live-item"><b id="l-chk">0</b>checkouts</div>
-    <div class="live-item"><b id="l-pur">0</b>purchases</div>
-    <div class="live-item"><b id="l-suc">0</b>Sign Up clicks</div>
-    <div class="live-item"><b id="l-sig">0</b>sign-ups</div>
-    <div class="live-note" id="live-note">From GA4 Realtime, refreshed every 30 seconds. Totals below come from GA4's processed reports, which can lag by a few hours.</div>
+  <div class="notice" id="notice" role="status">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2"/><path d="M12 11v6M12 7.5v.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    <span id="notice-text"></span>
+  </div>
+
+  <!-- KPI row -->
+  <section class="grid kpis" aria-label="Headline numbers">
+    <div class="card kpi" id="c-buy" style="--accent:var(--buy);--accent-soft:var(--buy-soft)">
+      <div class="top">
+        <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11V6a3 3 0 0 1 6 0v5"/><path d="M5 9h14l-1 11H6L5 9z"/></svg></div>
+        <div class="label">Buy clicks</div><span class="tag" hidden>includes live</span>
+      </div>
+      <div class="value" id="k-buy">–</div>
+      <div class="rate" id="r-buy">&nbsp;</div>
+    </div>
+    <div class="card kpi" id="c-pur" style="--accent:var(--buy);--accent-soft:var(--buy-soft)">
+      <div class="top">
+        <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></div>
+        <div class="label">Purchases</div><span class="tag" hidden>includes live</span>
+      </div>
+      <div class="value" id="k-pur">–</div>
+      <div class="rate" id="r-pur">&nbsp;</div>
+    </div>
+    <div class="card kpi" id="c-suc" style="--accent:var(--signup);--accent-soft:var(--signup-soft)">
+      <div class="top">
+        <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5a2 2 0 0 1 2-2h9l5 5v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="M14 3v5h5"/></svg></div>
+        <div class="label">Sign Up clicks</div><span class="tag" hidden>includes live</span>
+      </div>
+      <div class="value" id="k-suc">–</div>
+      <div class="rate" id="r-suc">&nbsp;</div>
+    </div>
+    <div class="card kpi" id="c-sig" style="--accent:var(--signup);--accent-soft:var(--signup-soft)">
+      <div class="top">
+        <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></div>
+        <div class="label">Sign-ups</div><span class="tag" hidden>includes live</span>
+      </div>
+      <div class="value" id="k-sig">–</div>
+      <div class="rate" id="r-sig">&nbsp;</div>
+    </div>
   </section>
 
-  <section class="kpis" aria-label="Headline numbers">
-    <div class="card kpi">
-      <div class="label"><span class="dot" style="background:var(--buy)"></span>Buy clicks<span class="live-badge" hidden>includes live</span></div>
-      <div class="value" id="k-buy">-</div>
-      <div class="hint">People who clicked "Buy the Book"</div>
-    </div>
-    <div class="card kpi">
-      <div class="label"><span class="dot" style="background:var(--buy)"></span>Purchases<span class="live-badge" hidden>includes live</span></div>
-      <div class="value" id="k-pur">-</div>
-      <div class="hint">Paid orders on the Shopify store</div>
-    </div>
-    <div class="card kpi">
-      <div class="label"><span class="dot" style="background:var(--signup)"></span>Sign Up clicks<span class="live-badge" hidden>includes live</span></div>
-      <div class="value" id="k-suc">-</div>
-      <div class="hint">People who clicked "Read Chapter 1 Free"</div>
-    </div>
-    <div class="card kpi">
-      <div class="label"><span class="dot" style="background:var(--signup)"></span>Sign-ups<span class="live-badge" hidden>includes live</span></div>
-      <div class="value" id="k-sig">-</div>
-      <div class="hint">Forms actually submitted (sent to HubSpot)</div>
-    </div>
-  </section>
-
-  <section class="funnels">
+  <!-- Purchase funnel + revenue -->
+  <section class="grid row-a">
     <div class="card">
-      <h2>Purchase journey <span class="live-badge" hidden>includes live</span></h2>
-      <p class="card-sub">From landing on the page to a paid order. Bar length is relative to the first step.</p>
+      <div class="card-head"><h2>Purchase journey</h2><span class="tag" id="tag-fbuy" hidden>includes live</span></div>
+      <p class="card-sub">From landing on the page to a paid Shopify order. Bars are relative to the first step.</p>
       <div id="f-buy"></div>
       <p class="takeaway" id="t-buy"></p>
     </div>
     <div class="card">
-      <h2>Sign-up journey <span class="live-badge" hidden>includes live</span></h2>
-      <p class="card-sub">From the free-chapter button to a completed form.</p>
+      <div class="card-head"><h2>Revenue & upsell</h2></div>
+      <p class="card-sub">Paid orders on the Shopify store (test payments).</p>
+      <div class="rev-big" id="m-rev">–</div>
+      <div class="rev-sub" id="m-rev-sub">&nbsp;</div>
+      <div class="mini">
+        <div><small>Orders</small><b id="m-orders">–</b></div>
+        <div><small>Average order</small><b id="m-aov">–</b></div>
+      </div>
+      <div class="meter-label"><span>Orders that added the templates pack ($9)</span><b id="m-up">–</b></div>
+      <div class="meter" role="img" id="m-meter-wrap" aria-label="Upsell take rate"><i id="m-meter" style="width:0%"></i></div>
+      <div class="meter-note">Upsell offered in the cart, right after the Buy click.</div>
+    </div>
+  </section>
+
+  <!-- Sign-up funnel + live activity -->
+  <section class="grid row-b">
+    <div class="card">
+      <div class="card-head"><h2>Sign-up journey</h2><span class="tag" id="tag-fsig" hidden>includes live</span></div>
+      <p class="card-sub">From the free-chapter button to a completed form (contact created in HubSpot).</p>
       <div id="f-sig"></div>
       <p class="takeaway" id="t-sig"></p>
     </div>
+    <div class="card">
+      <div class="card-head">
+        <h2>Live activity</h2>
+        <div class="legend"><span><i style="background:var(--buy)"></i>Purchase path</span><span><i style="background:var(--signup)"></i>Sign-up path</span></div>
+      </div>
+      <p class="card-sub">Events per minute over the last 30 minutes, from GA4 Realtime. Refreshes every 30 seconds.</p>
+      <div class="live-stats">
+        <div><b id="l-users">0</b>visitors now</div>
+        <div><b id="l-buy">0</b>Buy clicks</div>
+        <div><b id="l-chk">0</b>checkouts</div>
+        <div><b id="l-pur">0</b>purchases</div>
+        <div><b id="l-suc">0</b>Sign Up clicks</div>
+        <div><b id="l-sig">0</b>sign-ups</div>
+      </div>
+      <div class="chart" id="chart" role="img" aria-label="Events per minute, last 30 minutes"></div>
+      <div class="axis"><span>30 min ago</span><span>15 min ago</span><span>now</span></div>
+    </div>
   </section>
 
-  <section class="money" aria-label="Revenue">
-    <div class="card">
-      <div class="label">Revenue</div>
-      <div class="value" id="m-rev">-</div>
-      <div class="hint">All purchases in the period</div>
-    </div>
-    <div class="card">
-      <div class="label">Average order</div>
-      <div class="value" id="m-aov">-</div>
-      <div class="hint">Book is $19; the templates add-on is $9</div>
-    </div>
-    <div class="card">
-      <div class="label">Orders with the add-on</div>
-      <div class="value" id="m-up">-</div>
-      <div class="hint" id="m-up-hint">Upsell offered in the cart</div>
-    </div>
-  </section>
-
-  <details>
-    <summary>Show the numbers as a table (by day)</summary>
-    <table id="daily">
-      <thead><tr><th>Date</th><th>Visitors</th><th>Buy clicks</th><th>Checkouts</th><th>Purchases</th><th>Revenue</th><th>Sign Up clicks</th><th>Sign-ups</th></tr></thead>
-      <tbody></tbody>
-    </table>
-  </details>
+  <div class="card">
+    <details>
+      <summary>Show all numbers as a table (by day)</summary>
+      <table id="daily">
+        <thead><tr><th>Date</th><th>Visitors</th><th>Buy clicks</th><th>Checkouts</th><th>Purchases</th><th>Revenue</th><th>Sign Up clicks</th><th>Sign-ups</th><th>Add-ons</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </details>
+  </div>
 
   <footer>
-    How it's measured: Buy and Sign Up clicks and completed sign-ups are tracked on the WordPress landing page with Google Tag Manager.
-    Checkouts and purchases come from a Shopify custom pixel that continues the same GA4 visitor ID, so one person can be followed from click to purchase.
-    Numbers are event counts read automatically from the GA4 Data API (refreshed about every 10 minutes; GA4 can take up to 24 hours to finalise a day).
+    <div><b>How clicks & sign-ups are measured</b>Buy and Sign Up clicks and completed sign-ups are tracked on the WordPress landing page with Google Tag Manager. A sign-up only counts once Elementor confirms the form was submitted.</div>
+    <div><b>How purchases are measured</b>A Shopify custom pixel sends checkouts and purchases to the same GA4 property, using the visitor ID carried from the Buy button, so one person is followed from click to purchase.</div>
+    <div><b>Data freshness</b>Totals come from GA4's processed reports (can lag a few hours). Until they catch up, each card shows the higher of the processed total and the last 30 minutes of live activity — never both added together.</div>
   </footer>
 </div>
 <div class="tip" id="tip" role="tooltip"></div>
 
-<!-- Fallback so the page also works when opened straight from disk (file://), where fetch() is blocked. -->
+<!-- Fallback so the page also renders when opened from disk (file://), where fetch() is blocked. -->
 <script id="fallback-data" type="application/json">
 {"sample":true,"generated_at":"2026-12-10T16:00:00+05:00","date_range":{"start":"2026-12-10","end":"2026-12-10"},"currency":"USD",
  "totals":{"landing_visitors":12,"buy_clicks":5,"checkouts":3,"purchases":2,"signup_clicks":6,"signups":4,"revenue":47,"upsell_orders":1},
- "daily":[{"date":"2026-12-10","landing_visitors":12,"buy_clicks":5,"signup_clicks":6,"signups":4,"checkouts":3,"purchases":2,"revenue":47}]}
+ "daily":[{"date":"2026-12-10","landing_visitors":12,"buy_clicks":5,"signup_clicks":6,"signups":4,"checkouts":3,"purchases":2,"revenue":47,"upsell_orders":1}]}
 </script>
 <script>
 (function () {
+  // Live GA4 feed (Google Apps Script web app, see apps-script/Code.gs). Leave empty to use data.json only.
+  const FEED_URL = 'https://script.google.com/macros/s/AKfycbwTh_4enXYA4MGwPryFMSidCQLaDTwluWPPeXJlMHM01mlciz0C9C8g0mNP8lvljEy2TQ/exec';
+  const REFRESH_MS = 30000;
+
   const $ = (id) => document.getElementById(id);
   const tip = $('tip');
   const num = (n) => (Number(n) || 0).toLocaleString('en-US');
   const pct = (a, b) => (b > 0 ? Math.round((a / b) * 100) : 0);
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
   function money(n, cur) {
     try { return new Intl.NumberFormat('en-US', { style: 'currency', currency: cur || 'USD', maximumFractionDigits: (n % 1 ? 2 : 0) }).format(n || 0); }
     catch (e) { return '$' + (n || 0); }
   }
   function fmtDate(iso) {
-    if (!iso) return '-';
+    if (!iso) return '–';
     const d = new Date(iso.length === 10 ? iso + 'T12:00:00' : iso);
     return isNaN(d) ? iso : d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
   }
-  function fmtStamp(iso) {
+  function fmtTime(iso) {
     const d = new Date(iso);
-    return isNaN(d) ? '-' : d.toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+    return isNaN(d) ? '–' : d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
   }
 
   function showTip(e, html) {
-    tip.innerHTML = html;
-    tip.classList.add('show');
+    tip.innerHTML = html; tip.classList.add('show');
     const pad = 14, w = tip.offsetWidth, h = tip.offsetHeight;
     let x = e.clientX + pad, y = e.clientY + pad;
-    if (x + w > window.innerWidth - 8) x = e.clientX - w - pad;
-    if (y + h > window.innerHeight - 8) y = e.clientY - h - pad;
+    if (x + w > innerWidth - 8) x = e.clientX - w - pad;
+    if (y + h > innerHeight - 8) y = e.clientY - h - pad;
     tip.style.left = x + 'px'; tip.style.top = y + 'px';
   }
-  function hideTip() { tip.classList.remove('show'); }
+  const hideTip = () => tip.classList.remove('show');
+  function hover(el, html) { el.addEventListener('mousemove', (e) => showTip(e, html)); el.addEventListener('mouseleave', hideTip); }
 
-  // steps: [{name, value, note}] ; color: CSS var
+  // Show the higher of processed total and live (last 30 min) per metric. Never the sum: no double counting.
+  function mergeLive(totals, live) {
+    const t = Object.assign({}, totals || {});
+    const fromLive = {};
+    if (live && live.counts) {
+      ['buy_clicks', 'signup_clicks', 'signups', 'checkouts', 'purchases'].forEach((k) => {
+        const lv = Number(live.counts[k]) || 0;
+        if (lv > (Number(t[k]) || 0)) { t[k] = lv; fromLive[k] = true; }
+      });
+      const au = Number(live.active_users) || 0;
+      if (au > (Number(t.landing_visitors) || 0)) { t.landing_visitors = au; fromLive.landing_visitors = true; }
+    }
+    return { t, fromLive };
+  }
+
   function funnel(el, steps, color) {
     el.innerHTML = '';
     const base = Math.max(steps[0].value, 1);
     steps.forEach((s, i) => {
-      const prev = i ? steps[i - 1].value : null;
-      const conv = i ? pct(s.value, prev) : null;
+      if (i) {
+        const prev = steps[i - 1].value;
+        const drop = Math.max(prev - s.value, 0);
+        const d = document.createElement('div');
+        d.className = 'fdrop';
+        d.innerHTML = '<span>↓ <b>' + pct(s.value, prev) + '%</b> continued' + (drop ? ' · ' + num(drop) + ' dropped off' : '') + '</span>';
+        el.appendChild(d);
+      }
       const row = document.createElement('div');
-      row.className = 'step';
-      const width = Math.min(100, Math.max((s.value / base) * 100, s.value > 0 ? 1.5 : 0));
-      row.innerHTML =
-        '<div class="step-name">' + s.name + '</div>' +
-        '<div class="bar-track"><div class="bar" style="width:' + width + '%;background:var(' + color + ')"></div></div>' +
-        '<div class="step-val"><b>' + num(s.value) + '</b>' + (i ? '<span>' + conv + '% of previous step</span>' : '<span>starting point</span>') + '</div>';
-      const hit = row.querySelector('.bar-track');
-      const html = '<b>' + s.name + '</b><br>' + num(s.value) + ' ' + (s.unit || 'events') +
-        (i ? '<br>' + conv + '% of "' + steps[i - 1].name + '"' : '') +
-        (i ? '<br>' + pct(s.value, steps[0].value) + '% of "' + steps[0].name + '"' : '') +
-        (s.note ? '<br><span style="opacity:.8">' + s.note + '</span>' : '');
-      hit.addEventListener('mousemove', (e) => showTip(e, html));
-      hit.addEventListener('mouseleave', hideTip);
+      row.className = 'fstep';
+      const width = Math.min(100, s.value > 0 ? Math.max((s.value / base) * 100, 2) : 0);
+      row.innerHTML = '<div class="fname">' + esc(s.name) + (s.hint ? '<small>' + esc(s.hint) + '</small>' : '') + '</div>' +
+        '<div class="ftrack"><div class="fbar" style="width:' + width + '%;background:var(' + color + ')"></div></div>' +
+        '<div class="fval">' + num(s.value) + '</div>';
+      hover(row.querySelector('.ftrack'), '<b>' + esc(s.name) + '</b><br>' + num(s.value) + ' ' + s.unit +
+        (i ? '<br>' + pct(s.value, steps[i - 1].value) + '% of previous step<br>' + pct(s.value, steps[0].value) + '% of "' + esc(steps[0].name) + '"' : ''));
       el.appendChild(row);
     });
   }
 
-  // While GA4 is still processing, the processed totals lag behind Realtime. Show the higher of the
-  // two per metric (never the sum), so a new click or sign-up shows up straight away without double counting.
-  function mergeLive(totals, live) {
-    const t = Object.assign({}, totals || {});
-    let boosted = false;
-    if (live && live.counts) {
-      const pairs = { buy_clicks: 'buy_clicks', signup_clicks: 'signup_clicks', signups: 'signups', checkouts: 'checkouts', purchases: 'purchases' };
-      Object.keys(pairs).forEach((k) => {
-        const lv = Number(live.counts[pairs[k]]) || 0;
-        if (lv > (Number(t[k]) || 0)) { t[k] = lv; boosted = true; }
-      });
-      const au = Number(live.active_users) || 0;
-      if (au > (Number(t.landing_visitors) || 0)) { t.landing_visitors = au; boosted = true; }
+  function chart(live) {
+    const el = $('chart');
+    el.innerHTML = '';
+    const tl = (live && live.timeline) ? live.timeline.slice() : [];
+    const cols = [];
+    for (let m = 29; m >= 0; m--) {
+      const p = tl.find((x) => Number(x.minutes_ago) === m) || { purchase_path: 0, signup_path: 0 };
+      cols.push({ m, b: Number(p.purchase_path) || 0, s: Number(p.signup_path) || 0 });
     }
-    return { t, boosted };
+    const max = Math.max(1, ...cols.map((c) => c.b + c.s));
+    const niceMax = max <= 4 ? max : Math.ceil(max / 2) * 2;
+    [0.5, 1].forEach((f) => {
+      const g = document.createElement('div');
+      g.className = 'gridline';
+      g.style.bottom = (f * 100) + '%';
+      el.appendChild(g);
+    });
+    cols.forEach((c) => {
+      const col = document.createElement('div');
+      col.className = 'col';
+      const hs = (c.s / niceMax) * 100, hb = (c.b / niceMax) * 100;
+      col.innerHTML = (c.s ? '<div class="seg s" style="height:' + hs + '%"></div>' : '') + (c.b ? '<div class="seg b" style="height:' + hb + '%"></div>' : '');
+      hover(col, '<b>' + (c.m === 0 ? 'This minute' : c.m + ' min ago') + '</b><br>Purchase path: ' + c.b + ' events<br>Sign-up path: ' + c.s + ' events');
+      el.appendChild(col);
+    });
+    if (!cols.some((c) => c.b + c.s)) {
+      const e = document.createElement('div');
+      e.className = 'empty-chart';
+      e.textContent = 'No clicks or sign-ups in the last 30 minutes';
+      el.appendChild(e);
+    }
+  }
+
+  const prev = {};
+  function setNum(id, v, cardId) {
+    const el = $(id);
+    el.textContent = num(v);
+    if (prev[id] !== undefined && v > prev[id] && cardId) {
+      const c = $(cardId); c.classList.add('bump'); setTimeout(() => c.classList.remove('bump'), 3500);
+    }
+    prev[id] = v;
   }
 
   function render(d) {
-    const merged = mergeLive(d.totals, d.live);
-    const t = merged.t;
-    document.querySelectorAll('.live-badge').forEach((b) => { b.hidden = !merged.boosted; });
     const cur = d.currency || 'USD';
-    const empty = !d.sample && ['buy_clicks', 'signup_clicks', 'signups', 'purchases'].every((k) => !Number((d.totals || {})[k]));
-    const banner = $('sample-banner');
-    banner.textContent = d.sample
-      ? 'Showing sample numbers. Real figures from Google Analytics 4 replace these automatically once the live feed is connected.'
-      : 'Connected to Google Analytics 4. GA4 is still processing the first day of events (this can take up to 24 hours); until then the cards below include live activity from the last 30 minutes, and the full totals fill in automatically.';
-    banner.classList.toggle('show', !!d.sample || empty);
+    const { t, fromLive } = mergeLive(d.totals, d.live);
+    const processed = d.totals || {};
+    const processedEmpty = ['buy_clicks', 'signup_clicks', 'signups', 'purchases'].every((k) => !Number(processed[k]));
+
+    // Header + status
     const r = d.date_range || {};
-    $('period').textContent = r.start === r.end ? fmtDate(r.start) : fmtDate(r.start) + ' – ' + fmtDate(r.end);
-    $('updated').textContent = fmtStamp(d.generated_at);
+    $('period').textContent = !r.start ? '–' : (r.start === r.end ? fmtDate(r.start) : fmtDate(r.start) + ' – ' + fmtDate(r.end));
+    $('status-dot').classList.toggle('off', !!d.sample);
+    $('status-text').innerHTML = d.sample ? 'Sample data' : 'Live · updated <b>' + fmtTime(d.live && d.live.generated_at || d.generated_at) + '</b>';
+    const notice = $('notice');
+    if (d.sample) {
+      $('notice-text').textContent = 'Showing sample numbers because the live Google Analytics feed could not be reached.';
+      notice.classList.add('show');
+    } else if (processedEmpty) {
+      $('notice-text').textContent = 'GA4 is still processing the first day of events (up to 24 hours). Until then, the numbers below come from live activity in the last 30 minutes, and the full totals fill in automatically.';
+      notice.classList.add('show');
+    } else { notice.classList.remove('show'); }
 
-    $('k-buy').textContent = num(t.buy_clicks);
-    $('k-pur').textContent = num(t.purchases);
-    $('k-suc').textContent = num(t.signup_clicks);
-    $('k-sig').textContent = num(t.signups);
+    // KPI cards
+    setNum('k-buy', t.buy_clicks, 'c-buy');
+    setNum('k-pur', t.purchases, 'c-pur');
+    setNum('k-suc', t.signup_clicks, 'c-suc');
+    setNum('k-sig', t.signups, 'c-sig');
+    const vis = Number(t.landing_visitors) || 0;
+    $('r-buy').innerHTML = vis ? '<b>' + pct(t.buy_clicks, vis) + '%</b> of ' + num(vis) + ' visitors clicked Buy' : 'People who clicked “Buy the Book”';
+    $('r-pur').innerHTML = t.buy_clicks ? '<b>' + pct(t.purchases, t.buy_clicks) + '%</b> of Buy clicks became an order' : 'Paid orders on the Shopify store';
+    $('r-suc').innerHTML = vis ? '<b>' + pct(t.signup_clicks, vis) + '%</b> of visitors asked for the free chapter' : 'People who clicked “Read Chapter 1 Free”';
+    $('r-sig').innerHTML = t.signup_clicks ? '<b>' + pct(t.signups, t.signup_clicks) + '%</b> of Sign Up clicks completed the form' : 'Forms submitted, contact sent to HubSpot';
+    [['c-buy', 'buy_clicks'], ['c-pur', 'purchases'], ['c-suc', 'signup_clicks'], ['c-sig', 'signups']].forEach(([c, k]) => {
+      $(c).querySelector('.tag').hidden = !fromLive[k];
+    });
 
+    // Funnels
     funnel($('f-buy'), [
       { name: 'Visited landing page', value: t.landing_visitors || 0, unit: 'visitors' },
       { name: 'Clicked Buy', value: t.buy_clicks || 0, unit: 'clicks' },
-      { name: 'Started checkout', value: t.checkouts || 0, unit: 'checkouts', note: 'Reached Shopify checkout (after the cart upsell)' },
+      { name: 'Started checkout', hint: 'after the cart upsell', value: t.checkouts || 0, unit: 'checkouts' },
       { name: 'Purchased', value: t.purchases || 0, unit: 'orders' }
     ], '--buy');
     funnel($('f-sig'), [
-      { name: 'Clicked Sign Up', value: t.signup_clicks || 0, unit: 'clicks', note: 'Opens the free-chapter pop-up' },
-      { name: 'Signed up', value: t.signups || 0, unit: 'sign-ups', note: 'Form submitted; contact created in HubSpot' }
+      { name: 'Clicked Sign Up', hint: 'opens the pop-up', value: t.signup_clicks || 0, unit: 'clicks' },
+      { name: 'Signed up', hint: 'contact in HubSpot', value: t.signups || 0, unit: 'sign-ups' }
     ], '--signup');
-
+    $('tag-fbuy').hidden = !(fromLive.landing_visitors || fromLive.buy_clicks || fromLive.checkouts || fromLive.purchases);
+    $('tag-fsig').hidden = !(fromLive.signup_clicks || fromLive.signups);
     $('t-buy').innerHTML = '<b>' + num(t.purchases) + ' of ' + num(t.buy_clicks) + '</b> Buy clicks turned into a purchase (' + pct(t.purchases, t.buy_clicks) + '%).';
     $('t-sig').innerHTML = '<b>' + num(t.signups) + ' of ' + num(t.signup_clicks) + '</b> Sign Up clicks became a sign-up (' + pct(t.signups, t.signup_clicks) + '%).';
 
-    $('m-rev').textContent = money(t.revenue, cur);
-    $('m-aov').textContent = t.purchases ? money(Math.round((t.revenue / t.purchases) * 100) / 100, cur) : '-';
-    $('m-up').textContent = num(t.upsell_orders) + (t.purchases ? ' of ' + num(t.purchases) : '');
-    $('m-up-hint').textContent = 'Upsell offered in the cart · ' + pct(t.upsell_orders, t.purchases) + '% take rate';
+    // Revenue (processed reports only: GA4 Realtime has no revenue)
+    const orders = Number(processed.purchases) || 0;
+    const rev = Number(processed.revenue) || 0;
+    $('m-rev').textContent = money(rev, cur);
+    $('m-rev-sub').textContent = orders ? 'from ' + num(orders) + (orders === 1 ? ' order' : ' orders') : (t.purchases ? 'Revenue appears once GA4 processes the order' : 'No paid orders yet');
+    $('m-orders').textContent = num(orders);
+    $('m-aov').textContent = orders ? money(Math.round((rev / orders) * 100) / 100, cur) : '–';
+    const up = Number(processed.upsell_orders) || 0;
+    $('m-up').textContent = orders ? num(up) + ' of ' + num(orders) + ' (' + pct(up, orders) + '%)' : '–';
+    $('m-meter').style.width = (orders ? pct(up, orders) : 0) + '%';
+    $('m-meter-wrap').setAttribute('aria-label', 'Upsell take rate ' + (orders ? pct(up, orders) : 0) + '%');
 
+    // Live block
+    const lc = (d.live && d.live.counts) || {};
+    $('l-users').textContent = num(d.live && d.live.active_users);
+    $('l-buy').textContent = num(lc.buy_clicks); $('l-chk').textContent = num(lc.checkouts); $('l-pur').textContent = num(lc.purchases);
+    $('l-suc').textContent = num(lc.signup_clicks); $('l-sig').textContent = num(lc.signups);
+    chart(d.live);
+
+    // Table
     const tb = document.querySelector('#daily tbody');
     tb.innerHTML = '';
-    (d.daily || []).forEach((r) => {
+    (d.daily || []).forEach((row) => {
       const tr = document.createElement('tr');
-      tr.innerHTML = '<td>' + fmtDate(r.date) + '</td><td>' + num(r.landing_visitors) + '</td><td>' + num(r.buy_clicks) + '</td><td>' + num(r.checkouts) +
-        '</td><td>' + num(r.purchases) + '</td><td>' + money(r.revenue, cur) + '</td><td>' + num(r.signup_clicks) + '</td><td>' + num(r.signups) + '</td>';
+      tr.innerHTML = '<td>' + fmtDate(row.date) + '</td><td>' + num(row.landing_visitors) + '</td><td>' + num(row.buy_clicks) + '</td><td>' + num(row.checkouts) +
+        '</td><td>' + num(row.purchases) + '</td><td>' + money(row.revenue, cur) + '</td><td>' + num(row.signup_clicks) + '</td><td>' + num(row.signups) + '</td><td>' + num(row.upsell_orders) + '</td>';
       tb.appendChild(tr);
     });
+    if (!tb.children.length) tb.innerHTML = '<tr><td colspan="9" style="text-align:left;color:var(--text-muted)">Daily totals appear once GA4 has processed the first day.</td></tr>';
   }
 
-  // Live GA4 feed (Google Apps Script web app, see apps-script/Code.gs). Leave empty to use data.json only.
-  const FEED_URL = 'https://script.google.com/macros/s/AKfycbwTh_4enXYA4MGwPryFMSidCQLaDTwluWPPeXJlMHM01mlciz0C9C8g0mNP8lvljEy2TQ/exec';
-  const fallback = () => JSON.parse(document.getElementById('fallback-data').textContent);
+  const fallback = () => JSON.parse($('fallback-data').textContent);
   const getJson = (url) => fetch(url, { cache: 'no-store' }).then((r) => (r.ok ? r.json() : Promise.reject(r.status)));
   const valid = (d) => (d && d.totals ? d : Promise.reject('bad data'));
-  const prevLive = {};
-  function renderLive(live) {
-    const box = $('live');
-    if (!live || !live.counts) { box.hidden = true; return; }
-    box.hidden = false;
-    const c = live.counts;
-    const map = { 'l-users': live.active_users, 'l-buy': c.buy_clicks, 'l-chk': c.checkouts, 'l-pur': c.purchases, 'l-suc': c.signup_clicks, 'l-sig': c.signups };
-    Object.keys(map).forEach((id) => {
-      const v = Number(map[id]) || 0;
-      const el = $(id);
-      el.textContent = num(v);
-      const item = el.parentElement;
-      if (prevLive[id] !== undefined && v > prevLive[id]) {
-        item.classList.add('bump');
-        setTimeout(() => item.classList.remove('bump'), 4000);
-      }
-      prevLive[id] = v;
-    });
-    $('live-dot').classList.remove('off');
-  }
 
   function load(first) {
     return (FEED_URL ? getJson(FEED_URL).then(valid) : Promise.reject('no feed'))
-      .then((d) => { render(d); renderLive(d.live); return true; })
+      .then(render)
       .catch(() => {
-        if (!first) { $('live-dot').classList.add('off'); return false; }
+        if (!first) { $('status-dot').classList.add('off'); $('status-text').textContent = 'Reconnecting…'; return; }
         return getJson('data.json').then(valid).then(render).catch(() => render(fallback()));
       });
   }
-  load(true).then((live) => {
-    if (FEED_URL) setInterval(() => { if (!document.hidden) load(false); }, 30000);
-  });
+  load(true).then(() => { if (FEED_URL) setInterval(() => { if (!document.hidden) load(false); }, REFRESH_MS); });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && FEED_URL) load(false); });
 })();
 </script>
 </body>
