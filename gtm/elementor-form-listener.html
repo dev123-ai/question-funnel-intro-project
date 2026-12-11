@@ -1,0 +1,42 @@
+<script>
+/* Question Funnel - Elementor opt-in tracking.
+   1) Fills the hidden "ga_client_id" field so each CRM contact can be matched to its GA4 visitor.
+   2) Pushes {event: 'signup_submit'} to the dataLayer ONLY when Elementor reports a successful submission
+      (jQuery 'submit_success'), so GA4 records the real sign-up, not just the button click. */
+(function () {
+  if (window.__qfFormListener) return;
+  window.__qfFormListener = true;
+  window.dataLayer = window.dataLayer || [];
+
+  function gaClientId() {
+    var m = document.cookie.match(/(?:^|;\s*)_ga=GA\d\.\d\.(\d+\.\d+)/);
+    return m ? m[1] : '';
+  }
+
+  function fillHiddenField() {
+    var cid = gaClientId();
+    if (!cid) return;
+    var fields = document.querySelectorAll('input[name="form_fields[ga_client_id]"]');
+    for (var i = 0; i < fields.length; i++) { fields[i].value = cid; }
+  }
+
+  // Fill on load, when the popup opens, and right before submit (popup markup can render late).
+  fillHiddenField();
+  document.addEventListener('click', function (e) {
+    if (e.target.closest && e.target.closest('#signup-btn')) { setTimeout(fillHiddenField, 600); }
+  }, true);
+  document.addEventListener('submit', fillHiddenField, true);
+  if (window.jQuery) {
+    jQuery(document).on('elementor/popup/show', fillHiddenField);
+    jQuery(document).on('submit_success', function (e) {
+      var form = e.target;
+      // Elementor puts the Form Name setting on the <form name="..."> attribute.
+      var formName = (form && form.getAttribute && form.getAttribute('name')) || 'signup_free_chapter';
+      window.dataLayer.push({
+        event: 'signup_submit',
+        form_name: formName
+      });
+    });
+  }
+})();
+</script>

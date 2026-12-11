@@ -1,0 +1,49 @@
+<script>
+/* Question Funnel - carry the GA4 visitor into Shopify.
+   When the Buy button is clicked, append the visitor's GA4 client_id and session_id to the Shopify
+   cart permalink as cart attributes. Shopify stores them on the checkout, and the Shopify custom pixel
+   (shopify/custom-pixel.js) reuses them so the purchase is credited to the SAME GA4 user and session
+   that clicked Buy on the landing page. GA4's own cross-domain linker (_gl) is configured too; this is
+   the reliable fallback because Shopify pixels run in a sandbox that can't read the landing page cookie. */
+(function () {
+  if (window.__qfBuyDecorator) return;
+  window.__qfBuyDecorator = true;
+  var MEASUREMENT_ID = 'G-C1BM5DK5QD';
+
+  function readCookie(name) {
+    var m = document.cookie.match(new RegExp('(?:^|;\\s*)' + name.replace(/[-.]/g, '\\$&') + '=([^;]*)'));
+    return m ? decodeURIComponent(m[1]) : '';
+  }
+  function clientId() {
+    var m = readCookie('_ga').match(/^GA\d\.\d\.(\d+\.\d+)$/);
+    return m ? m[1] : '';
+  }
+  function sessionId() {
+    var v = readCookie('_ga_' + MEASUREMENT_ID.replace('G-', ''));
+    var gs2 = v.match(/^GS2\.\d\.s(\d+)/);   // GS2.1.s1765351234$o1$g1...
+    if (gs2) return gs2[1];
+    var gs1 = v.match(/^GS1\.\d\.(\d+)\./); // GS1.1.1765351234.1.1...
+    return gs1 ? gs1[1] : '';
+  }
+  function decorate(a) {
+    try {
+      var cid = clientId(), sid = sessionId();
+      if (!cid) return;
+      var url = new URL(a.href);
+      url.searchParams.set('attributes[ga_client_id]', cid);
+      if (sid) url.searchParams.set('attributes[ga_session_id]', sid);
+      a.href = url.toString();
+    } catch (err) { /* never block the click */ }
+  }
+  document.addEventListener('mousedown', function (e) {
+    var a = e.target.closest && e.target.closest('a#buy-btn');
+    if (a) decorate(a);
+  }, true);
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a#buy-btn');
+    if (a) decorate(a);
+  }, true);
+  var btn = document.querySelector('a#buy-btn');
+  if (btn) decorate(btn);
+})();
+</script>

@@ -1,0 +1,400 @@
+{
+  "exportFormatVersion": 2,
+  "exportTime": "2026-12-11 11:38:38",
+  "containerVersion": {
+    "accountId": "0",
+    "containerId": "0",
+    "containerVersionId": "0",
+    "container": {
+      "accountId": "0",
+      "containerId": "0",
+      "name": "Landing page + Shopify store",
+      "publicId": "GTM-WCG43P45",
+      "usageContext": [
+        "WEB"
+      ]
+    },
+    "tag": [
+      {
+        "accountId": "0",
+        "containerId": "0",
+        "tagId": "201",
+        "name": "GA4 Event - buy_click",
+        "type": "gaawe",
+        "tagFiringOption": "ONCE_PER_EVENT",
+        "firingTriggerId": [
+          "101"
+        ],
+        "parameter": [
+          {
+            "type": "BOOLEAN",
+            "key": "sendEcommerceData",
+            "value": "false"
+          },
+          {
+            "type": "TEMPLATE",
+            "key": "eventName",
+            "value": "buy_click"
+          },
+          {
+            "type": "TEMPLATE",
+            "key": "measurementIdOverride",
+            "value": "G-C1BM5DK5QD"
+          },
+          {
+            "type": "LIST",
+            "key": "eventSettingsTable",
+            "list": [
+              {
+                "type": "MAP",
+                "map": [
+                  {
+                    "type": "TEMPLATE",
+                    "key": "parameter",
+                    "value": "link_url"
+                  },
+                  {
+                    "type": "TEMPLATE",
+                    "key": "parameterValue",
+                    "value": "{{Click URL}}"
+                  }
+                ]
+              },
+              {
+                "type": "MAP",
+                "map": [
+                  {
+                    "type": "TEMPLATE",
+                    "key": "parameter",
+                    "value": "button_text"
+                  },
+                  {
+                    "type": "TEMPLATE",
+                    "key": "parameterValue",
+                    "value": "{{Click Text}}"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "accountId": "0",
+        "containerId": "0",
+        "tagId": "202",
+        "name": "GA4 Event - signup_click",
+        "type": "gaawe",
+        "tagFiringOption": "ONCE_PER_EVENT",
+        "firingTriggerId": [
+          "102"
+        ],
+        "parameter": [
+          {
+            "type": "BOOLEAN",
+            "key": "sendEcommerceData",
+            "value": "false"
+          },
+          {
+            "type": "TEMPLATE",
+            "key": "eventName",
+            "value": "signup_click"
+          },
+          {
+            "type": "TEMPLATE",
+            "key": "measurementIdOverride",
+            "value": "G-C1BM5DK5QD"
+          },
+          {
+            "type": "LIST",
+            "key": "eventSettingsTable",
+            "list": [
+              {
+                "type": "MAP",
+                "map": [
+                  {
+                    "type": "TEMPLATE",
+                    "key": "parameter",
+                    "value": "button_text"
+                  },
+                  {
+                    "type": "TEMPLATE",
+                    "key": "parameterValue",
+                    "value": "{{Click Text}}"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "accountId": "0",
+        "containerId": "0",
+        "tagId": "203",
+        "name": "GA4 Event - generate_lead (sign-up submitted)",
+        "type": "gaawe",
+        "tagFiringOption": "ONCE_PER_EVENT",
+        "firingTriggerId": [
+          "103"
+        ],
+        "parameter": [
+          {
+            "type": "BOOLEAN",
+            "key": "sendEcommerceData",
+            "value": "false"
+          },
+          {
+            "type": "TEMPLATE",
+            "key": "eventName",
+            "value": "generate_lead"
+          },
+          {
+            "type": "TEMPLATE",
+            "key": "measurementIdOverride",
+            "value": "G-C1BM5DK5QD"
+          },
+          {
+            "type": "LIST",
+            "key": "eventSettingsTable",
+            "list": [
+              {
+                "type": "MAP",
+                "map": [
+                  {
+                    "type": "TEMPLATE",
+                    "key": "parameter",
+                    "value": "form_name"
+                  },
+                  {
+                    "type": "TEMPLATE",
+                    "key": "parameterValue",
+                    "value": "{{DLV - form_name}}"
+                  }
+                ]
+              },
+              {
+                "type": "MAP",
+                "map": [
+                  {
+                    "type": "TEMPLATE",
+                    "key": "parameter",
+                    "value": "method"
+                  },
+                  {
+                    "type": "TEMPLATE",
+                    "key": "parameterValue",
+                    "value": "elementor_popup_form"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "accountId": "0",
+        "containerId": "0",
+        "tagId": "204",
+        "name": "cHTML - Elementor form listener + GA client id field",
+        "type": "html",
+        "tagFiringOption": "ONCE_PER_EVENT",
+        "firingTriggerId": [
+          "104"
+        ],
+        "parameter": [
+          {
+            "type": "TEMPLATE",
+            "key": "html",
+            "value": "<script>\n/* Question Funnel - Elementor opt-in tracking.\n   1) Fills the hidden \"ga_client_id\" field so each CRM contact can be matched to its GA4 visitor.\n   2) Pushes {event: 'signup_submit'} to the dataLayer ONLY when Elementor reports a successful submission\n      (jQuery 'submit_success'), so GA4 records the real sign-up, not just the button click. */\n(function () {\n  if (window.__qfFormListener) return;\n  window.__qfFormListener = true;\n  window.dataLayer = window.dataLayer || [];\n\n  function gaClientId() {\n    var m = document.cookie.match(/(?:^|;\\s*)_ga=GA\\d\\.\\d\\.(\\d+\\.\\d+)/);\n    return m ? m[1] : '';\n  }\n\n  function fillHiddenField() {\n    var cid = gaClientId();\n    if (!cid) return;\n    var fields = document.querySelectorAll('input[name=\"form_fields[ga_client_id]\"]');\n    for (var i = 0; i < fields.length; i++) { fields[i].value = cid; }\n  }\n\n  // Fill on load, when the popup opens, and right before submit (popup markup can render late).\n  fillHiddenField();\n  document.addEventListener('click', function (e) {\n    if (e.target.closest && e.target.closest('#signup-btn')) { setTimeout(fillHiddenField, 600); }\n  }, true);\n  document.addEventListener('submit', fillHiddenField, true);\n  if (window.jQuery) {\n    jQuery(document).on('elementor/popup/show', fillHiddenField);\n    jQuery(document).on('submit_success', function (e) {\n      var form = e.target;\n      // Elementor puts the Form Name setting on the <form name=\"...\"> attribute.\n      var formName = (form && form.getAttribute && form.getAttribute('name')) || 'signup_free_chapter';\n      window.dataLayer.push({\n        event: 'signup_submit',\n        form_name: formName\n      });\n    });\n  }\n})();\n</script>\n"
+          },
+          {
+            "type": "BOOLEAN",
+            "key": "supportDocumentWrite",
+            "value": "false"
+          }
+        ]
+      },
+      {
+        "accountId": "0",
+        "containerId": "0",
+        "tagId": "205",
+        "name": "cHTML - Pass GA4 ids to Shopify Buy link",
+        "type": "html",
+        "tagFiringOption": "ONCE_PER_EVENT",
+        "firingTriggerId": [
+          "104"
+        ],
+        "parameter": [
+          {
+            "type": "TEMPLATE",
+            "key": "html",
+            "value": "<script>\n/* Question Funnel - carry the GA4 visitor into Shopify.\n   When the Buy button is clicked, append the visitor's GA4 client_id and session_id to the Shopify\n   cart permalink as cart attributes. Shopify stores them on the checkout, and the Shopify custom pixel\n   (shopify/custom-pixel.js) reuses them so the purchase is credited to the SAME GA4 user and session\n   that clicked Buy on the landing page. GA4's own cross-domain linker (_gl) is configured too; this is\n   the reliable fallback because Shopify pixels run in a sandbox that can't read the landing page cookie. */\n(function () {\n  if (window.__qfBuyDecorator) return;\n  window.__qfBuyDecorator = true;\n  var MEASUREMENT_ID = 'G-C1BM5DK5QD';\n\n  function readCookie(name) {\n    var m = document.cookie.match(new RegExp('(?:^|;\\\\s*)' + name.replace(/[-.]/g, '\\\\$&') + '=([^;]*)'));\n    return m ? decodeURIComponent(m[1]) : '';\n  }\n  function clientId() {\n    var m = readCookie('_ga').match(/^GA\\d\\.\\d\\.(\\d+\\.\\d+)$/);\n    return m ? m[1] : '';\n  }\n  function sessionId() {\n    var v = readCookie('_ga_' + MEASUREMENT_ID.replace('G-', ''));\n    var gs2 = v.match(/^GS2\\.\\d\\.s(\\d+)/);   // GS2.1.s1765351234$o1$g1...\n    if (gs2) return gs2[1];\n    var gs1 = v.match(/^GS1\\.\\d\\.(\\d+)\\./); // GS1.1.1765351234.1.1...\n    return gs1 ? gs1[1] : '';\n  }\n  function decorate(a) {\n    try {\n      var cid = clientId(), sid = sessionId();\n      if (!cid) return;\n      var url = new URL(a.href);\n      url.searchParams.set('attributes[ga_client_id]', cid);\n      if (sid) url.searchParams.set('attributes[ga_session_id]', sid);\n      a.href = url.toString();\n    } catch (err) { /* never block the click */ }\n  }\n  document.addEventListener('mousedown', function (e) {\n    var a = e.target.closest && e.target.closest('a#buy-btn');\n    if (a) decorate(a);\n  }, true);\n  document.addEventListener('click', function (e) {\n    var a = e.target.closest && e.target.closest('a#buy-btn');\n    if (a) decorate(a);\n  }, true);\n  var btn = document.querySelector('a#buy-btn');\n  if (btn) decorate(btn);\n})();\n</script>\n"
+          },
+          {
+            "type": "BOOLEAN",
+            "key": "supportDocumentWrite",
+            "value": "false"
+          }
+        ]
+      }
+    ],
+    "trigger": [
+      {
+        "accountId": "0",
+        "containerId": "0",
+        "triggerId": "101",
+        "name": "Click - Buy button",
+        "type": "CLICK",
+        "filter": [
+          {
+            "type": "CSS_SELECTOR",
+            "parameter": [
+              {
+                "type": "TEMPLATE",
+                "key": "arg0",
+                "value": "{{Click Element}}"
+              },
+              {
+                "type": "TEMPLATE",
+                "key": "arg1",
+                "value": "#buy-btn, #buy-btn *"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "accountId": "0",
+        "containerId": "0",
+        "triggerId": "102",
+        "name": "Click - Sign Up button",
+        "type": "CLICK",
+        "filter": [
+          {
+            "type": "CSS_SELECTOR",
+            "parameter": [
+              {
+                "type": "TEMPLATE",
+                "key": "arg0",
+                "value": "{{Click Element}}"
+              },
+              {
+                "type": "TEMPLATE",
+                "key": "arg1",
+                "value": "#signup-btn, #signup-btn *"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "accountId": "0",
+        "containerId": "0",
+        "triggerId": "103",
+        "name": "CE - signup_submit (form submitted)",
+        "type": "CUSTOM_EVENT",
+        "customEventFilter": [
+          {
+            "type": "EQUALS",
+            "parameter": [
+              {
+                "type": "TEMPLATE",
+                "key": "arg0",
+                "value": "{{_event}}"
+              },
+              {
+                "type": "TEMPLATE",
+                "key": "arg1",
+                "value": "signup_submit"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "accountId": "0",
+        "containerId": "0",
+        "triggerId": "104",
+        "name": "DOM Ready - All pages",
+        "type": "DOM_READY"
+      }
+    ],
+    "variable": [
+      {
+        "accountId": "0",
+        "containerId": "0",
+        "variableId": "301",
+        "name": "DLV - form_name",
+        "type": "v",
+        "parameter": [
+          {
+            "type": "INTEGER",
+            "key": "dataLayerVersion",
+            "value": "2"
+          },
+          {
+            "type": "BOOLEAN",
+            "key": "setDefaultValue",
+            "value": "false"
+          },
+          {
+            "type": "TEMPLATE",
+            "key": "name",
+            "value": "form_name"
+          }
+        ]
+      }
+    ],
+    "builtInVariable": [
+      {
+        "accountId": "0",
+        "containerId": "0",
+        "type": "CLICK_ELEMENT",
+        "name": "Click Element"
+      },
+      {
+        "accountId": "0",
+        "containerId": "0",
+        "type": "CLICK_ID",
+        "name": "Click ID"
+      },
+      {
+        "accountId": "0",
+        "containerId": "0",
+        "type": "CLICK_URL",
+        "name": "Click URL"
+      },
+      {
+        "accountId": "0",
+        "containerId": "0",
+        "type": "CLICK_TEXT",
+        "name": "Click Text"
+      },
+      {
+        "accountId": "0",
+        "containerId": "0",
+        "type": "CLICK_CLASSES",
+        "name": "Click Classes"
+      },
+      {
+        "accountId": "0",
+        "containerId": "0",
+        "type": "EVENT",
+        "name": "Event"
+      },
+      {
+        "accountId": "0",
+        "containerId": "0",
+        "type": "PAGE_URL",
+        "name": "Page URL"
+      },
+      {
+        "accountId": "0",
+        "containerId": "0",
+        "type": "PAGE_PATH",
+        "name": "Page Path"
+      }
+    ]
+  }
+}
