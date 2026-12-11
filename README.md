@@ -8,15 +8,13 @@ A WordPress landing page (top of the page only) that sends visitors to a Shopify
 | Shopify dev store | Free development store, product "The Question Funnel (Hardcover + eBook)" and the add-on upsell "Survey Templates Pack (Digital Add-on)". The store password is in the handover note. |
 | CRM | HubSpot free CRM, which receives the "Free chapter" sign-ups as new contacts |
 | Analytics | GA4 property 568963918 (`G-C1BM5DK5QD`), loaded through GTM container `GTM-WCG43P45` on the landing page and through a Shopify Custom Pixel on the store |
-| Dashboard (one page) | https://devhub-project.github.io/question-funnel-intro-project/ (built from `docs/`) |
-| Extra: Looker Studio report | https://lookerstudio.google.com/reporting/24263b2f-1d6a-494d-a03c-a9dfe414e0a2 (the Overview page is the one-page summary; the other pages break it down) |
+| Dashboard (Looker Studio) | https://lookerstudio.google.com/reporting/24263b2f-1d6a-494d-a03c-a9dfe414e0a2 (the Overview page is the one-page summary; the other pages break it down) |
 
-Most of the build uses ready-made tools: Elementor, Shopify, HubSpot, GTM, GA4 and Looker Studio. Custom code was needed in only four places:
+Most of the build uses ready-made tools: Elementor, Shopify, HubSpot, GTM, GA4 and Looker Studio. Custom code was needed in only three places:
 
 - passing the GA4 visitor id from the landing page to Shopify, so the purchase joins up with the click
 - sending the Elementor form to HubSpot
 - tracking the Shopify checkout
-- the small live dashboard
 
 ## Files
 
@@ -37,13 +35,6 @@ gtm/
 shopify/
   custom-pixel.js                   Shopify Customer events > Custom pixel: sends begin_checkout and
                                     purchase (value, currency, items, transaction id) to the same GA4 property
-docs/
-  index.html                        One-page dashboard (GitHub Pages): Buy clicks, Sign Up clicks,
-                                    sign-ups, purchases, revenue and the two funnels
-  data.json                         Fallback numbers for the dashboard if the live feed is unavailable
-apps-script/
-  Code.gs, appsscript.json          Google Apps Script web app that reads GA4 (Data API) and returns the
-                                    dashboard totals as JSON, so the dashboard is live with no keys in the repo
 looker-design/
   build.py, assets.py               Generate the design mockup and the background/sidebar images used
                                     in the Looker Studio report
